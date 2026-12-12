@@ -66,7 +66,7 @@ club-deportivo-laguna/
 
 ### Pasos
 ```bash
-git clone https://github.com/pam-HH/club-deportivo-laguna.git
+git clone https://github.com/club-deportivo-laguna/club-deportivo-laguna.git
 cd club-deportivo-laguna
 
 # Backend (http://localhost:4000)
