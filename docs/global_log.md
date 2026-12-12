@@ -145,3 +145,21 @@ Cuando implementes `OPS-06`, instala `cors` en `backend/` y configúralo en `bac
 ### Archivos relevantes
 - `backend/src/app.js`
 - `backend/.env.example`
+
+---
+
+## 2026-12-12 — [feat/BE-03-modelo-equipo] Notas de integración para formularios y despliegue gradual de auth
+- **Autor:** Donovan (BE)
+- **Para:** @Laura/FE
+- **Estado:** [INFO]
+
+### Qué cambió / Qué se necesita
+1. **Campos opcionales en formularios (`FE-06` / `FE-10`):** El modelo `Equipo` normaliza automáticamente cadenas vacías (`""` o solo espacios) a `undefined` en los campos de texto opcionales (`entrenador`, `telefono`, `descripcion`). Para los campos numéricos opcionales (`integrantes`, `fundadoEn`), si el usuario los deja en blanco en el formulario, el frontend debe **omitirlos** del JSON (o enviar `null`/`undefined`), evitando enviar `""` o `0`.
+2. **Activación gradual de autenticación (`BE-04` → `BE-09`):** Para no bloquear la integración de Listado, Detalle y Alta (`FE-03`–`FE-06`), el CRUD de `/api/equipos` en `BE-04` funcionará inicialmente sin requerir token JWT. La protección por token y roles (`401`/`403` en `POST`/`PUT`/`DELETE` según `docs/API.md §3`) se activará cuando entre el PR de `BE-09`.
+
+### Acción requerida
+Ninguna inmediata (informativo para considerar al implementar `FE-06`, `FE-10` e integración con `BE-04` / `BE-09`).
+
+### Archivos relevantes
+- `backend/src/models/Equipo.js`
+- `docs/API.md`
