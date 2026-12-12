@@ -1,0 +1,397 @@
+/* Paleta A2 · Sol de Torreón. Los bocetos están en el lienzo de diseño.
+   FE-12 completa el resto de estilos; aquí va lo que usan todas las páginas. */
+:root {
+  --naranja: #e8641e;            /* símbolo y botón principal sobre azul */
+  --azul-union: #1446a0;         /* títulos, menú, botones sobre fondo claro */
+  --azul-profundo: #0a2b66;      /* encabezado y franjas */
+  --azul-nazas: #5f95dc;         /* ilustraciones, nunca texto */
+  --cielo: #badbf7;              /* chips de rama */
+  --naranja-suave: #fde3d2;      /* chip "busca jugadores" */
+  --arena: #f6f1e9;              /* fondo de la app */
+  --tinta: #1c2a4a;              /* texto normal */
+  --gris: #4a5568;               /* texto secundario */
+  --texto-sobre-naranja: #071e48;
+  --texto-sobre-azul: #d6e6f8;
+  --error: #b3261e;
+
+  --radio-tarjeta: 28px;
+  --radio-pildora: 999px;
+  --fuente-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --fuente-texto: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--arena);
+  color: var(--tinta);
+  font-family: var(--fuente-texto);
+  line-height: 1.5;
+}
+
+a {
+  color: var(--azul-union);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* ---- Estructura ---- */
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.contenido {
+  flex: 1;
+}
+.contenedor {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+.seccion {
+  padding-top: 32px;
+  padding-bottom: 56px;
+}
+.pie {
+  background: var(--azul-profundo);
+  color: var(--cielo);
+  font-size: 13px;
+  text-align: center;
+  padding: 24px 16px;
+}
+
+/* ---- Encabezado ---- */
+.encabezado {
+  background: var(--azul-profundo);
+  color: #fff;
+}
+.encabezado-interior {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #fff;
+  text-decoration: none;
+}
+.marca-logo {
+  width: 44px;
+  height: 44px;
+  border: 2px dashed var(--cielo);
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--cielo);
+}
+.marca-nombre {
+  font-family: var(--fuente-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 26px;
+}
+.menu {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  font-size: 15px;
+  font-weight: 500;
+}
+.menu a:not(.btn) {
+  color: #fff;
+  text-decoration: none;
+  padding: 6px 0;
+  border-bottom: 3px solid transparent;
+}
+.menu a.active:not(.btn) {
+  border-bottom-color: var(--naranja);
+}
+
+/* ---- Franja azul con título grande ---- */
+.franja {
+  background: var(--azul-profundo);
+  color: #fff;
+  padding: 40px 0 36px;
+}
+.titulo-display {
+  margin: 0;
+  font-family: var(--fuente-display);
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.92;
+  font-size: clamp(44px, 7vw, 76px);
+}
+.titulo-display .acento {
+  color: var(--naranja);
+}
+.titulo-display.azul {
+  color: var(--azul-union);
+}
+
+/* ---- Botones de píldora ---- */
+.btn {
+  display: inline-block;
+  font: inherit;
+  font-weight: 700;
+  font-size: 16px;
+  padding: 13px 24px;
+  border-radius: var(--radio-pildora);
+  border: 2px solid transparent;
+  text-decoration: none;
+  cursor: pointer;
+  text-align: center;
+}
+.btn-chico {
+  font-size: 15px;
+  padding: 9px 18px;
+}
+.btn-naranja {
+  background: var(--naranja);
+  color: var(--texto-sobre-naranja);
+}
+.btn-azul {
+  background: var(--azul-union);
+  color: #fff;
+}
+.btn-contorno {
+  background: transparent;
+  border-color: currentColor;
+  color: var(--azul-union);
+}
+.btn:hover {
+  filter: brightness(1.08);
+}
+.btn:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--naranja);
+  outline-offset: 2px;
+}
+
+/* ---- Tarjetas ---- */
+.grid-tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+.tarjeta {
+  background: #fff;
+  border-radius: var(--radio-tarjeta);
+  padding: 24px;
+}
+.tarjeta-equipo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--tinta);
+  text-decoration: none;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.tarjeta-equipo:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(10, 43, 102, 0.12);
+}
+.tarjeta-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.icono-disciplina {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--azul-union);
+  color: #fff;
+  display: grid;
+  place-items: center;
+}
+.sobretitulo {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gris);
+}
+.tarjeta-titulo {
+  margin: 0;
+  font-family: var(--fuente-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 32px;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--azul-union);
+}
+.texto-secundario {
+  margin: 0;
+  font-size: 14px;
+  color: var(--gris);
+}
+
+/* ---- Chips ---- */
+.chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.chip {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: var(--radio-pildora);
+}
+.chip-cielo {
+  background: var(--cielo);
+  color: var(--azul-profundo);
+}
+.chip-naranja {
+  background: var(--naranja-suave);
+  color: var(--texto-sobre-naranja);
+}
+
+/* ---- Resultados ---- */
+.barra-resultados {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.barra-resultados p {
+  margin: 0;
+}
+
+/* ---- Estados: cargando / error / vacío ---- */
+.esqueleto {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.esqueleto-fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.esqueleto-circulo,
+.esqueleto-barra {
+  display: block;
+  background: #e6e1d8;
+  animation: latido 1.2s ease-in-out infinite;
+}
+.esqueleto-circulo {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+.esqueleto-barra {
+  height: 14px;
+  border-radius: 8px;
+}
+.esqueleto-barra.corta { width: 110px; }
+.esqueleto-barra.alta { width: 80%; height: 28px; }
+.esqueleto-barra.media { width: 55%; }
+@keyframes latido {
+  50% { opacity: 0.5; }
+}
+
+.estado {
+  border-radius: 32px;
+  padding: 48px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.estado p {
+  margin: 0;
+}
+.estado .titulo-display {
+  font-size: 44px;
+}
+.estado-error {
+  background: var(--azul-profundo);
+  color: #fff;
+}
+.estado-error p:not(.titulo-display) {
+  color: var(--texto-sobre-azul);
+}
+.estado-vacio {
+  background: #fff;
+}
+.estado-icono {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--cielo);
+  color: var(--azul-union);
+  display: grid;
+  place-items: center;
+}
+.acciones {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* ---- 404 ---- */
+.pagina-404 {
+  background: var(--azul-profundo);
+  color: #fff;
+  min-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 48px 24px;
+  text-align: center;
+}
+.numero-404 {
+  margin: 0;
+  font-family: var(--fuente-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: clamp(120px, 20vw, 200px);
+  line-height: 0.85;
+  color: var(--naranja);
+}
+.pagina-404 .btn-contorno {
+  color: #fff;
+}
+
+/* ---- Celular ---- */
+@media (max-width: 640px) {
+  .contenedor {
+    padding: 0 18px;
+  }
+  .menu {
+    gap: 14px;
+  }
+}
