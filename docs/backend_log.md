@@ -29,7 +29,7 @@ Bitácora técnica exclusiva de **Backend (`BE-01`–`BE-14`)** para **Donovan**
 ## Historial de ramas
 
 ## 2026-12-11 — `chore/BE-01-setup-express` (`BE-01`, `BE-02`)
-- **Estado:** En revisión (PR abierto)
+- **Estado:** Mergeado (PR #41)
 - **Resumen:**
   - Se configuró el proyecto Backend en Node.js ESM (`"type": "module"`) dentro de `backend/` con estructura modular (`src/config`, `src/controllers`, `src/routes`).
   - Se instalaron dependencias de producción (`express`, `mongoose`, `dotenv`) y de desarrollo (`supertest`), generando `backend/package-lock.json` requerido por `deploy/deploy.sh` (`npm ci --omit=dev`).
@@ -51,3 +51,32 @@ Bitácora técnica exclusiva de **Backend (`BE-01`–`BE-14`)** para **Donovan**
   - Prueba en vivo (`node src/server.js` + `GET http://127.0.0.1:4000/api/health`): `HTTP 200: {"status":"ok","db":"connected"}` ✔
 - **Notas / Siguientes pasos:**
   - Siguiente hito tras revisión: `BE-03` a `BE-07` (modelo `Equipo`, CRUD `/api/equipos`, filtros, middlewares y `/api/catalogos` previa confirmación de formato con Laura).
+
+---
+
+## 2026-12-12 — `feat/BE-03-modelo-equipo` (`BE-03` · Issue `#16`)
+- **Estado:** En revisión (PR abierto)
+- **Resumen:**
+  - Se creó `backend/src/config/catalogos.js` como fuente única de verdad para los catálogos (`disciplinas`, `municipios`, `categorias`, `ramas`) y sus arreglos de valores permitidos (`DISCIPLINAS`, `MUNICIPIOS`, `CATEGORIAS`, `RAMAS`), listos para reutilizar en validaciones y en `BE-07` (`/api/catalogos`).
+  - Se implementó el modelo Mongoose `Equipo` (`backend/src/models/Equipo.js`) acorde a `docs/API.md §2`: campos obligatorios (`nombre`, `disciplina`, `municipio`, `categoria`, `rama`, `sede`), opcionales (`entrenador`, `telefono` de 10 dígitos, `integrantes` entero 5–40, `fundadoEn` entero 1950–año actual, `descripcion`), referencia `creadoPor` → `Usuario` (default `null`), normalización de cadenas opcionales vacías a `undefined`, `timestamps: true` e índices para ordenamiento por fecha y filtros combinados.
+  - Se escribió la suite de pruebas `backend/tests/equipo.model.test.js` contra MongoDB real (`club_deportivo_test`).
+  - No se modificó `backend/src/app.js` ni `backend/package.json` para evitar conflictos con `feat/OPS-06-cors` de Pamela.
+- **Archivos agregados / modificados / eliminados:**
+  - Agregados: `backend/src/config/catalogos.js`, `backend/src/models/Equipo.js`, `backend/tests/equipo.model.test.js`
+  - Modificados: `docs/backend_log.md`, `docs/global_log.md`
+  - Eliminados: `backend/src/models/.gitkeep`
+- **Endpoints / Modelos afectados:**
+  - Modelo `Equipo` (`equipos` en MongoDB)
+- **Pruebas ejecutadas:**
+  - `npm.cmd test` (`node --test` en `backend/`): **12/12 pruebas aprobadas** (2 suites: `tests/equipo.model.test.js` 9/9 + `tests/health.test.js` 3/3, `0` fallas, ~1.37s):
+    - Persistencia válida con campos obligatorios (trim + timestamps + `creadoPor: null`) ✔
+    - Persistencia válida con todos los campos opcionales y `creadoPor` ✔
+    - Normalización de cadenas opcionales vacías/espacios a `undefined` ✔
+    - Rechazo por campos obligatorios faltantes con detalle por campo ✔
+    - Rechazo de valores fuera de catálogo en `disciplina`, `municipio`, `categoria`, `rama` ✔
+    - Validación de longitudes mín./máx. en `nombre`, `sede`, `entrenador`, `descripcion` ✔
+    - Validación estricta de `telefono` a 10 dígitos numéricos ✔
+    - Validación de `integrantes` como entero entre 5 y 40 ✔
+    - Validación de `fundadoEn` como entero entre 1950 y el año actual ✔
+- **Notas / Siguientes pasos:**
+  - Siguiente hito tras revisión: `BE-04` (`#17` CRUD `/api/equipos`) y `BE-05` (`#18` filtros por query string) o `BE-06` (`#19` middlewares).
