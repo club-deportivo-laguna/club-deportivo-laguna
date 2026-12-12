@@ -43,6 +43,7 @@ describe('Modelo Equipo y validaciones (BE-03)', () => {
     assert.ok(encontrado);
     assert.equal(encontrado.nombre, 'Halcones de Lerdo');
     assert.equal(encontrado.sede, 'Unidad Deportiva Lerdo');
+    assert.equal(encontrado.buscaJugadores, false);
     assert.equal(encontrado.creadoPor, null);
     assert.ok(encontrado.createdAt instanceof Date);
     assert.ok(encontrado.updatedAt instanceof Date);
@@ -63,6 +64,7 @@ describe('Modelo Equipo y validaciones (BE-03)', () => {
         integrantes: 15,
         fundadoEn: currentYear,
         descripcion: 'Equipo de liga municipal nocturna.',
+        buscaJugadores: true,
         creadoPor: userId,
       })
     );
@@ -72,6 +74,7 @@ describe('Modelo Equipo y validaciones (BE-03)', () => {
     assert.equal(creado.integrantes, 15);
     assert.equal(creado.fundadoEn, currentYear);
     assert.equal(creado.descripcion, 'Equipo de liga municipal nocturna.');
+    assert.equal(creado.buscaJugadores, true);
     assert.equal(creado.creadoPor.toString(), userId.toString());
   });
 

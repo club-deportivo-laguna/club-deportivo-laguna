@@ -44,6 +44,7 @@ Si hay que cambiar algo, se avisa en el grupo y se actualiza aquí en el mismo P
 | `integrantes` | number | Opcional, entero 5–40 |
 | `fundadoEn` | number | Opcional, año entre 1950 y el actual |
 | `descripcion` | string | Opcional, máx. 500 |
+| `buscaJugadores` | boolean | Opcional, default `false` (indica si el equipo busca jugadores) |
 | `creadoPor` | ObjectId → Usuario | Lo pone el backend desde el token |
 | `createdAt`, `updatedAt` | Date | `timestamps: true` |
 

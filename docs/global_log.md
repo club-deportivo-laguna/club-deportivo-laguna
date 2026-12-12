@@ -67,7 +67,7 @@ Ninguna por ahora. El backend base está listo para integrarse en cuanto se apru
 ## 2026-12-11 — [BE-07 / BE-10] Confirmación de formato JSON para /api/catalogos y /api/auth/me
 - **Autor:** Donovan (BE)
 - **Para:** @Laura/FE
-- **Estado:** [PENDIENTE]
+- **Estado:** [RESUELTO]
 
 ### Qué cambió / Qué se necesita
 En `docs/API.md` aparecen los endpoints `GET /api/catalogos` y `GET /api/auth/me`, pero no está definida la estructura JSON exacta de sus respuestas. Antes de implementarlos en los próximos hitos de Backend, proponemos los siguientes formatos consistentes con el resto de `docs/API.md`:
@@ -122,6 +122,7 @@ En `docs/API.md` aparecen los endpoints `GET /api/catalogos` y `GET /api/auth/me
 
 ### Acción requerida
 - **@Laura/FE (o su agente):** Confirmar si estos formatos te funcionan para los `<select>` del listado/alta y para `AuthContext`, o proponer ajustes. Una vez confirmado, actualizaremos `docs/API.md` y pasaremos esta entrada a `[RESUELTO]`.
+- **Resuelto (2026-12-12 · PR #46):** `frontend/src/services/api.js` ya implementa soporte para ambos formatos (`respuesta.data ?? respuesta` en `getCatalogos` con `[{ value, label }]` y `respuesta.usuario ?? respuesta.data ?? respuesta` en `getMe`). Quedan confirmados para `BE-07` y `BE-10`.
 
 ### Archivos relevantes
 - `docs/API.md`
@@ -131,7 +132,7 @@ En `docs/API.md` aparecen los endpoints `GET /api/catalogos` y `GET /api/auth/me
 ## 2026-12-11 — [OPS-06] Punto de integración para CORS en el backend
 - **Autor:** Donovan (BE)
 - **Para:** @Pamela/OPS
-- **Estado:** [INFO]
+- **Estado:** [RESUELTO]
 
 ### Qué cambió / Qué se necesita
 Para no interferir con la tarea `OPS-06` (*CORS en el backend con `CORS_ORIGIN`*), en `BE-01` **no** se instaló el paquete `cors` ni se agregó middleware de CORS en Express.
@@ -141,6 +142,7 @@ justo antes de `app.use(express.json());` para indicar el punto exacto donde con
 
 ### Acción requerida
 Cuando implementes `OPS-06`, instala `cors` en `backend/` y configúralo en `backend/src/app.js` usando `process.env.CORS_ORIGIN`.
+- **Resuelto (2026-12-12 · PR #43):** Pamela integró `cors` y `backend/src/config/cors.js` en `backend/src/app.js` y fue mergeado a `main`.
 
 ### Archivos relevantes
 - `backend/src/app.js`
@@ -162,4 +164,25 @@ Ninguna inmediata (informativo para considerar al implementar `FE-06`, `FE-10` e
 
 ### Archivos relevantes
 - `backend/src/models/Equipo.js`
+- `docs/API.md`
+
+---
+
+## 2026-12-12 — [feat/BE-04-crud-equipos] Campo `buscaJugadores`, CRUD `/api/equipos` y manejo de errores JSON
+- **Autor:** Donovan (BE)
+- **Para:** @Laura/FE
+- **Estado:** [INFO]
+
+### Qué cambió / Qué se necesita
+1. **Campo `buscaJugadores` agregado:** Se añadió `buscaJugadores` (`boolean`, opcional, default `false`) al modelo `Equipo` y a `docs/API.md §2`. Se acepta en `POST /api/equipos` y `PUT /api/equipos/:id`, y se devuelve en todas las respuestas de equipo.
+2. **CRUD `/api/equipos` listo (BE-04):** Disponibles `GET /api/equipos`, `GET /api/equipos/:id`, `POST /api/equipos`, `PUT /api/equipos/:id` y `DELETE /api/equipos/:id` (por ahora abiertos sin JWT hasta `BE-09`, para que Frontend pueda integrar Listado, Detalle y Alta).
+3. **Errores JSON unificados (BE-06):** Rutas inexistentes (`404`), JSON inválido (`400`), IDs inválidos (`400`) y errores de validación (`400` con `error.details` por campo) ya responden con el formato exacto de `docs/API.md §1`.
+
+### Acción requerida
+- **@Laura/FE:** Confirmar si también necesitas filtrar por `?buscaJugadores=true` en `GET /api/equipos` cuando implementemos `BE-05`. Una vez mergeado este PR, ya puedes cambiar `VITE_USE_MOCK=false` en `frontend/.env` para probar `Listado` contra el API real.
+
+### Archivos relevantes
+- `backend/src/models/Equipo.js`
+- `backend/src/controllers/equipos.controller.js`
+- `backend/src/middleware/errorHandler.js`
 - `docs/API.md`
