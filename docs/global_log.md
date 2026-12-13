@@ -208,3 +208,35 @@ Ninguna (informativo; en cuanto se mergee el PR puedes conectar los filtros de `
 - `backend/src/controllers/catalogos.controller.js`
 - `backend/src/routes/catalogos.routes.js`
 - `docs/API.md`
+
+---
+
+## 2026-12-12 — [feat/BE-08-auth-jwt] Autenticación JWT, roles y protección de rutas activos
+- **Autor:** Donovan (BE)
+- **Para:** @Laura/FE, @Pamela/OPS
+- **Estado:** [INFO]
+
+### Qué cambió / Qué se necesita
+1. **Endpoints de autenticación (`BE-08`, `BE-10`):**
+   - `POST /api/auth/registro` → `201 { token, usuario }` (el registro público siempre crea `rol: "usuario"`, email duplicado responde `409`).
+   - `POST /api/auth/login` → `200 { token, usuario }` (`401` si credenciales inválidas).
+   - `GET /api/auth/me` → `200 { usuario: { id, nombre, email, rol } }` (requiere `Authorization: Bearer <token>`).
+2. **Rutas protegidas de `/api/equipos` (`BE-09`):**
+   - `GET /api/equipos` y `GET /api/equipos/:id` siguen siendo públicos (`GET /:id` ya popula `creadoPor: { _id, nombre }`).
+   - `POST /api/equipos` requiere `Bearer` (`401` sin token válido) y asigna `creadoPor` desde el token.
+   - `PUT /api/equipos/:id` requiere `Bearer` y solo permite al creador o `admin` (`403` si es otro usuario).
+   - `DELETE /api/equipos/:id` requiere `Bearer` + `rol === "admin"` (`403` si no es admin).
+3. **Notas para OCI (`@Pamela/OPS`):**
+   - Se usa `bcryptjs` (JS puro) + `jsonwebtoken` para evitar compilación nativa en Rocky Linux / OCI.
+   - Confirmar que `backend/.env` en OCI tenga un `JWT_SECRET` largo y aleatorio antes del redeploy.
+
+### Acción requerida
+Ninguna (informativo; Frontend ya puede conectar Login, Registro, `AuthContext` y `Authorization: Bearer` de `OPS-07`).
+
+### Archivos relevantes
+- `backend/src/models/Usuario.js`
+- `backend/src/middleware/auth.js`
+- `backend/src/controllers/auth.controller.js`
+- `backend/src/routes/auth.routes.js`
+- `backend/src/routes/equipos.routes.js`
+- `docs/API.md`
