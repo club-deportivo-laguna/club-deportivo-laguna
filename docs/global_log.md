@@ -240,3 +240,25 @@ Ninguna (informativo; Frontend ya puede conectar Login, Registro, `AuthContext` 
 - `backend/src/routes/auth.routes.js`
 - `backend/src/routes/equipos.routes.js`
 - `docs/API.md`
+
+---
+
+## 2026-12-13 — [feat/BE-11-seed-postman] Script seed (18 equipos laguneros) y colección Postman listos
+- **Autor:** Donovan (BE)
+- **Para:** @Todos
+- **Estado:** [INFO]
+
+### Qué cambió / Qué se necesita
+1. **Script seed (`BE-11`):** `npm run seed` en `backend/` (`backend/src/seed.js`) siembra **18 equipos laguneros** cubriendo las 6 disciplinas, 7 municipios, 4 categorías, 3 ramas y ambos estados de `buscaJugadores`, además de 1 `admin` y 1 `usuario` leyendo credenciales desde `.env` (`SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_USER_EMAIL`, `SEED_USER_PASSWORD`). Es **idempotente** (se puede volver a correr sin duplicar registros).
+2. **Colección Postman (`BE-12`):** Exportada en `docs/postman/club-deportivo-laguna.postman_collection.json` con ambientes para local (`local.postman_environment.json`) y producción OCI (`oci.postman_environment.json` → `http://129.80.242.131/api`). Incluye todos los endpoints, captura automática de `token` / `adminToken` / `equipoId` y la prueba de `DELETE` como usuario (`403`) para el paso 2:30 de la demo. Las contraseñas van vacías en el repo (`""`) y se llenan localmente en el Environment de Postman.
+3. **Nota para OCI (`@Pamela/OPS` · `OPS-10`):** Antes de correr `npm run seed` en OCI, confirmar que `backend/.env` del servidor tenga definidas las variables `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_USER_EMAIL` y `SEED_USER_PASSWORD`.
+
+### Acción requerida
+Ninguna obligatoria por ahora; `@Pamela/OPS` puede usar `npm run seed` en `OPS-10` cuando se haga el redeploy final.
+
+### Archivos relevantes
+- `backend/src/seed.js`
+- `backend/package.json`
+- `docs/postman/club-deportivo-laguna.postman_collection.json`
+- `docs/postman/local.postman_environment.json`
+- `docs/postman/oci.postman_environment.json`
