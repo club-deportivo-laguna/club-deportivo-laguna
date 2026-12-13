@@ -131,7 +131,7 @@ Bitácora técnica exclusiva de **Backend (`BE-01`–`BE-14`)** para **Donovan**
 ---
 
 ## 2026-12-12 — `feat/BE-08-auth-jwt` (`BE-08` · Issue `#21`, `BE-09` · Issue `#22`, `BE-10` · Issue `#23`)
-- **Estado:** En revisión (PR abierto)
+- **Estado:** Mergeado (PR #49)
 - **Resumen:**
   - Se creó el modelo Mongoose `Usuario` (`backend/src/models/Usuario.js`) con hash de contraseña mediante `bcryptjs` (JS puro compatible con Windows y OCI), `select: false` + `toJSON` transform para nunca exponer `password`, rol forzado a `'usuario'` en registro público, y validación de email/longitud.
   - Se agregaron las utilidades JWT (`backend/src/utils/jwt.js`) leyendo `JWT_SECRET` y `JWT_EXPIRES_IN` dinámicamente.
@@ -155,3 +155,19 @@ Bitácora técnica exclusiva de **Backend (`BE-01`–`BE-14`)** para **Donovan**
   - Prueba en vivo (`node src/server.js` contra `club_deportivo_test`): `POST /api/auth/registro` `201` → `GET /api/auth/me` `200` → `POST /api/equipos` sin token `401` → `POST /api/equipos` con token `201` → `DELETE /api/equipos/:id` como usuario `403` ✔
 - **Notas / Siguientes pasos:**
   - Siguientes hitos del domingo: `BE-11` (`#24` script `npm run seed`), `BE-12` (`#25` colección Postman), `BE-13` (`#26` tabla de endpoints en `README.md`) y `BE-14` (`#27` práctica de redeploy en OCI).
+
+---
+
+## 2026-12-13 — `docs/BE-13-endpoints-readme` (`BE-13` · Issue `#26`)
+- **Estado:** En revisión (PR abierto)
+- **Resumen:**
+  - Se completó la sección `## Endpoints` en `README.md` (reemplazando `_Pendiente (BE-13)._`) con URLs base (local y OCI), nota de autenticación `Bearer`, tabla completa de los 10 endpoints (método, ruta, auth, descripción, respuestas/filtros), ejemplos rápidos con `curl` (sin contraseñas reales) y formato de errores JSON.
+  - Se mantuvieron intactas todas las demás secciones de `README.md` (incluyendo las recién actualizadas por Pamela en PR #52).
+- **Archivos agregados / modificados / eliminados:**
+  - Modificados: `README.md`, `docs/backend_log.md`
+- **Endpoints / Modelos afectados:**
+  - Documentación únicamente (`README.md`)
+- **Pruebas ejecutadas:**
+  - Revisión de `git diff` contra `docs/API.md` y controladores reales (sin cambios de código).
+- **Notas / Siguientes pasos:**
+  - Solo resta la práctica de redeploy en OCI (`BE-14` · Issue `#27`) una vez que tengas tu llave SSH agregada en el servidor.
