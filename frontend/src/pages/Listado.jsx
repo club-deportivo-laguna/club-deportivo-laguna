@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { getEquipos } from '../services/api.js';
 import EquipoCard from '../components/EquipoCard.jsx';
 import Estado from '../components/Estado.jsx';
@@ -13,6 +13,7 @@ const CLAVES_FILTRO = ['disciplina', 'municipio', 'categoria', 'rama', 'q', 'bus
 // FE-04 · Los filtros viven en la URL (?disciplina=futbol&municipio=torreon):
 //         se pueden compartir y sobreviven a recargar la página.
 export default function Listado() {
+  const location = useLocation(); // aviso al volver de eliminar (FE-09)
   const [searchParams, setSearchParams] = useSearchParams();
   const { etiqueta } = useCatalogos();
 
@@ -107,6 +108,11 @@ export default function Listado() {
           <h1 className="titulo-display">
             Equipos <span className="acento">y ligas</span>
           </h1>
+          {location.state?.mensaje && (
+            <p className="aviso-exito" role="status">
+              {location.state.mensaje}
+            </p>
+          )}
           <Filtros valores={filtros} onCambiar={cambiarFiltro} onLimpiar={limpiarFiltros} />
         </div>
       </section>
