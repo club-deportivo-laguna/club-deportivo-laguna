@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { NOMBRE_APP } from '../config.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -5,11 +6,15 @@ import { useAuth } from '../context/AuthContext.jsx';
 // Páginas que necesitan sesión: al salir desde ahí se regresa al listado
 const RUTAS_PRIVADAS = [/^\/equipos\/nuevo$/, /^\/equipos\/[^/]+\/editar$/];
 
-// Barra de navegación (FE-08): cambia según haya sesión o no.
+// Barra de navegación (FE-08 sesión, FE-12 logo y menú en celular)
 export default function Navbar() {
   const { usuario, esAdmin, revisando, salir } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const [abierto, setAbierto] = useState(false);
+
+  // En celular el menú se cierra al cambiar de página
+  useEffect(() => setAbierto(false), [location.pathname, location.search]);
 
   const alSalir = () => {
     salir();
@@ -20,10 +25,19 @@ export default function Navbar() {
     <header className="encabezado">
       <div className="contenedor encabezado-interior">
         <Link to="/" className="marca">
-          <span className="marca-logo" aria-hidden="true">LOGO</span>
-          <span className="marca-nombre">{NOMBRE_APP}</span>
+          <img className="marca-imagen" src="/deporlaguna-logo-claro.svg" alt={`${NOMBRE_APP}, ir al inicio`} />
         </Link>
-        <nav className="menu" aria-label="Principal">
+        <button
+          type="button"
+          className="boton-menu"
+          aria-expanded={abierto}
+          aria-controls="menu-principal"
+          onClick={() => setAbierto((a) => !a)}
+        >
+          <span className="boton-menu-icono" aria-hidden="true" />
+          <span className="sr-only">{abierto ? 'Cerrar menú' : 'Abrir menú'}</span>
+        </button>
+        <nav id="menu-principal" className={`menu ${abierto ? 'abierto' : ''}`} aria-label="Principal">
           <NavLink to="/equipos" end>
             Equipos
           </NavLink>

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import useCatalogos from '../hooks/useCatalogos.js';
+import IconoDisciplina from './IconoDisciplina.jsx';
 
 // Tarjeta de un equipo en el listado.
 // comoEnlace={false} la pinta sin enlace (vista previa del formulario).
@@ -10,11 +11,8 @@ export default function EquipoCard({ equipo, comoEnlace = true }) {
   const contenido = (
     <>
       <div className="tarjeta-cabecera">
-        <span className="icono-disciplina" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 7l4 3-1.5 5h-5L8 10z" />
-          </svg>
+        <span className="icono-disciplina">
+          <IconoDisciplina disciplina={equipo.disciplina} tamano={36} />
         </span>
         <span className="sobretitulo">
           {etiqueta('disciplinas', equipo.disciplina)} · {etiqueta('categorias', equipo.categoria)}

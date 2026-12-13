@@ -812,7 +812,8 @@ a:focus-visible {
 /* ---- Celular ---- */
 @media (max-width: 640px) {
   .contenedor {
-    padding: 0 18px;
+    padding-left: 18px;
+    padding-right: 18px;
   }
   .menu {
     gap: 14px;
@@ -1059,5 +1060,440 @@ a:focus-visible {
   }
   .menu-usuario {
     max-width: 140px;
+  }
+}
+
+/* ================= FE-10 / FE-11 / FE-12 · Marca, Inicio y pulido ================= */
+/* Logo y menú */
+.marca-imagen {
+  display: block;
+  height: 46px;
+  width: auto;
+}
+.boton-menu {
+  display: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  background: transparent;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+}
+.boton-menu-icono,
+.boton-menu-icono::before,
+.boton-menu-icono::after {
+  display: block;
+  width: 20px;
+  height: 2px;
+  background: #fff;
+  border-radius: 2px;
+  position: relative;
+}
+.boton-menu-icono::before,
+.boton-menu-icono::after {
+  content: '';
+  position: absolute;
+  left: 0;
+}
+.boton-menu-icono::before {
+  top: -6px;
+}
+.boton-menu-icono::after {
+  top: 6px;
+}
+
+/* Íconos ilustrados de disciplina */
+.icono-disciplina {
+  background: var(--arena);
+}
+.icono-disciplina.grande {
+  background: #fff;
+  box-shadow: 0 0 0 5px var(--naranja);
+}
+.icono-ilustrado {
+  display: block;
+  flex-shrink: 0;
+}
+.pastilla {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.pastilla .icono-ilustrado {
+  margin: -4px 0 -4px -6px;
+}
+
+/* Portada */
+.portada {
+  background: var(--azul-profundo);
+  color: #fff;
+  overflow: hidden;
+}
+.portada-interior {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+  padding-top: 48px;
+  padding-bottom: 56px;
+}
+.portada .titulo-display {
+  font-size: clamp(52px, 7vw, 88px);
+}
+.portada-bajada {
+  margin: 18px 0 26px;
+  max-width: 560px;
+  font-size: 18px;
+  color: var(--texto-sobre-azul);
+}
+.portada-foto {
+  margin: 0;
+  position: relative;
+}
+.portada-foto img {
+  width: 100%;
+  aspect-ratio: 4 / 3.4;
+  object-fit: cover;
+  object-position: 50% 85%;
+  border-radius: 36px;
+  display: block;
+}
+.portada-foto::after {
+  content: '';
+  position: absolute;
+  left: -22px;
+  bottom: -22px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: var(--naranja);
+  z-index: -1;
+}
+.portada-foto {
+  z-index: 0;
+}
+.buscador-portada {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  background: #fff;
+  color: var(--tinta);
+  border-radius: 24px;
+  padding: 14px;
+  max-width: 600px;
+}
+.buscador-portada label {
+  flex: 1 1 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gris);
+}
+.buscador-portada select {
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--tinta);
+  border: 1.5px solid #d9dfe8;
+  border-radius: 14px;
+  padding: 11px 12px;
+  background: #fff;
+}
+.buscador-portada .btn {
+  flex: 1 1 160px;
+  padding-top: 13px;
+  padding-bottom: 13px;
+}
+.portada-numeros {
+  margin: 18px 0 0;
+  font-size: 15px;
+  color: var(--texto-sobre-azul);
+}
+.portada-numeros strong {
+  color: #fff;
+}
+
+/* Títulos de sección */
+.titulo-seccion {
+  margin: 0 0 24px;
+  font-family: var(--fuente-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: clamp(36px, 4.5vw, 52px);
+  line-height: 0.95;
+  text-transform: uppercase;
+  color: var(--azul-union);
+}
+.titulo-seccion .acento {
+  color: var(--naranja);
+}
+.encabezado-seccion {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.enlace-flecha {
+  font-weight: 700;
+  color: var(--azul-union);
+  text-decoration: none;
+}
+.enlace-flecha:hover {
+  text-decoration: underline;
+}
+
+/* Deportes */
+.grid-deportes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.tarjeta-deporte {
+  position: relative;
+  display: block;
+  border-radius: var(--radio-tarjeta);
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  color: #fff;
+  text-decoration: none;
+  background: var(--azul-profundo);
+}
+.tarjeta-deporte-foto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.25s ease;
+}
+.tarjeta-deporte:hover .tarjeta-deporte-foto {
+  transform: scale(1.04);
+}
+.tarjeta-deporte::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 43, 102, 0) 45%, rgba(10, 43, 102, 0.92) 100%);
+}
+.tarjeta-deporte-pie {
+  position: absolute;
+  z-index: 1;
+  left: 18px;
+  right: 18px;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--fuente-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 30px;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.tarjeta-deporte-pie .icono-ilustrado {
+  background: #fff;
+  border-radius: 50%;
+  padding: 3px;
+  width: 46px;
+  height: 46px;
+}
+
+/* Perfiles */
+.franja-arena {
+  background: #efe7da;
+}
+.grid-perfiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.tarjeta-perfil h3 {
+  margin: 0 0 6px;
+  font-family: var(--fuente-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 30px;
+  text-transform: uppercase;
+  color: var(--azul-profundo);
+}
+.tarjeta-perfil p {
+  margin: 0 0 14px;
+  color: var(--gris);
+}
+
+/* Categorías */
+.grid-categorias {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+.tarjeta-categoria {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: var(--radio-tarjeta);
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: flex-end;
+  padding: 18px;
+  text-decoration: none;
+}
+.tarjeta-categoria::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 43, 102, 0) 40%, rgba(10, 43, 102, 0.9) 100%);
+}
+.tarjeta-categoria span {
+  position: relative;
+  background: var(--naranja);
+  color: var(--texto-sobre-naranja);
+  font-family: var(--fuente-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 26px;
+  text-transform: uppercase;
+  padding: 6px 16px;
+  border-radius: var(--radio-pildora);
+}
+
+/* Llamada final */
+.cta-equipo {
+  border-radius: 40px;
+  overflow: hidden;
+  background: linear-gradient(90deg, rgba(10, 43, 102, 0.96) 0%, rgba(10, 43, 102, 0.85) 45%, rgba(10, 43, 102, 0.15) 100%),
+    url(/fotos/cta-pitcher.webp) center / cover;
+  color: #fff;
+  padding: 56px 48px;
+}
+.cta-equipo-texto {
+  max-width: 460px;
+}
+.cta-equipo p {
+  font-size: 18px;
+  color: var(--texto-sobre-azul);
+  margin: 14px 0 24px;
+}
+
+/* 404 con foto de cancha vacía */
+.pagina-404 {
+  background-size: cover;
+  background-position: center;
+  position: relative;
+  padding: 48px 18px;
+}
+.pagina-404::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 43, 102, 0.82);
+}
+.pagina-404-tarjeta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+.pagina-404-tarjeta .icono-ilustrado {
+  background: #fff;
+  border-radius: 50%;
+  padding: 8px;
+  width: 104px;
+  height: 104px;
+}
+
+/* Tablet */
+@media (max-width: 860px) {
+  .portada-interior {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .portada-foto img {
+    aspect-ratio: 16 / 9;
+  }
+  .grid-deportes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid-perfiles {
+    grid-template-columns: 1fr;
+  }
+  .grid-categorias {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Celular: menú plegable */
+@media (max-width: 640px) {
+  .marca-imagen {
+    height: 36px;
+  }
+  .encabezado-interior {
+    flex-wrap: wrap;
+  }
+  .boton-menu {
+    display: inline-flex;
+  }
+  .menu {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 8px 0 6px;
+  }
+  .menu.abierto {
+    display: flex;
+  }
+  .menu a:not(.btn) {
+    padding: 12px 4px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .menu a.active:not(.btn) {
+    border-bottom-color: var(--naranja);
+  }
+  .menu .btn {
+    text-align: center;
+    margin-top: 8px;
+  }
+  .menu-usuario {
+    max-width: none;
+    padding: 10px 4px;
+  }
+  .portada-interior {
+    padding-top: 28px;
+    padding-bottom: 40px;
+  }
+  .grid-deportes {
+    gap: 12px;
+  }
+  .tarjeta-deporte-pie {
+    font-size: 22px;
+    left: 12px;
+    bottom: 12px;
+  }
+  .tarjeta-deporte-pie .icono-ilustrado {
+    width: 36px;
+    height: 36px;
+  }
+  .tarjeta-categoria span {
+    font-size: 20px;
+  }
+  .cta-equipo {
+    padding: 36px 24px;
+    border-radius: 28px;
+    background: linear-gradient(180deg, rgba(10, 43, 102, 0.95), rgba(10, 43, 102, 0.8)), url(/fotos/cta-pitcher.webp) center / cover;
   }
 }

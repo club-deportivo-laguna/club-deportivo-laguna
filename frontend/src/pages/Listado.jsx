@@ -3,6 +3,7 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { getEquipos } from '../services/api.js';
 import EquipoCard from '../components/EquipoCard.jsx';
 import Estado from '../components/Estado.jsx';
+import useTitulo from '../hooks/useTitulo.js';
 import Filtros from '../components/Filtros.jsx';
 import useCatalogos from '../hooks/useCatalogos.js';
 
@@ -13,6 +14,7 @@ const CLAVES_FILTRO = ['disciplina', 'municipio', 'categoria', 'rama', 'q', 'bus
 // FE-04 · Los filtros viven en la URL (?disciplina=futbol&municipio=torreon):
 //         se pueden compartir y sobreviven a recargar la página.
 export default function Listado() {
+  useTitulo('Equipos');
   const location = useLocation(); // aviso al volver de eliminar (FE-09)
   const [searchParams, setSearchParams] = useSearchParams();
   const { etiqueta } = useCatalogos();
