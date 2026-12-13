@@ -7,18 +7,30 @@ Aplicación MERN para consultar y registrar **equipos deportivos de las ligas de
 - Desarrollo Web FullStack I – ITL
 - **Demo en vivo:** http://129.80.242.131
 
-> 🚧 En construcción. Planeación en [`docs/PLAN.md`](docs/PLAN.md), tareas en [`docs/TAREAS.md`](docs/TAREAS.md),
-> contrato del API en [`docs/API.md`](docs/API.md) y flujo de Git en [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Planeación en [`docs/PLAN.md`](docs/PLAN.md), tareas en [`docs/TAREAS.md`](docs/TAREAS.md),
+contrato del API en [`docs/API.md`](docs/API.md) y flujo de Git en [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+## Qué hace
+
+- **Cualquier visitante** consulta el listado de equipos y lo filtra por disciplina, municipio, categoría, rama,
+  nombre y si el equipo busca jugadores; puede abrir el detalle de cada equipo.
+- **Un usuario registrado** inicia sesión (JWT) y da de alta equipos con un formulario validado
+  en el navegador y en el servidor; puede editar los equipos que creó.
+- **El administrador** además puede eliminar equipos. Un usuario normal no ve el botón y,
+  si llama al API directamente, recibe `403`.
 
 ---
 
 ## Equipo – quién hizo qué
 
-| Integrante | Rol | Responsabilidades |
-|---|---|---|
-| Laura | Frontend | Páginas React, React Router, formularios, `services/api.js`, estados de UI, edición (PUT) |
-| Donovan | Backend | API Express, MongoDB/Mongoose, validaciones, filtros, JWT y roles, seed, colección Postman |
-| Pamela Hernández | Integración / OCI | CORS, variables de entorno, auth de punta a punta, instancia OCI (SSH, Mongo, PM2, Nginx), README, demo |
+| Integrante | GitHub | Rol | Responsabilidades | PRs principales |
+|---|---|---|---|---|
+| Laura Chávez | [@its-just-lau](https://github.com/its-just-lau) | Frontend | Páginas React, React Router, formularios, `services/api.js`, estados de UI, sesión y acciones por rol, edición (PUT) | #46, #50, #51 |
+| Donovan | [@Donu0](https://github.com/Donu0) | Backend | API Express, MongoDB/Mongoose, validaciones, filtros, catálogos, JWT y roles, seed, colección Postman | #41, #42, #47, #48, #49 |
+| Pamela Hernández | [@pam-HH](https://github.com/pam-HH) | Integración / OCI | CORS, variables de entorno, auth de punta a punta, instancia OCI (SSH, Mongo, PM2, Nginx), `deploy.sh`, organización y protección de `main`, README, demo | #43, #44, #45 |
+
+Todo cambio entra a `main` por pull request; la rama está protegida y exige la aprobación de otro integrante
+(sin excepciones para administradores). Tareas y avance en los issues y el tablero del proyecto.
 
 ## Stack
 
@@ -85,7 +97,50 @@ npm run dev
 Comprobar que la API vive: http://localhost:4000/api/health
 
 ## Endpoints
-_Pendiente (BE-13)._ Mientras tanto ver [`docs/API.md`](docs/API.md).
+
+- **Base URL local:** `http://localhost:4000/api`
+- **Base URL OCI:** `http://129.80.242.131/api`
+- **Autenticación:** las rutas protegidas reciben el header `Authorization: Bearer <token>` (obtenido en `/auth/login` o `/auth/registro`).
+- Contrato completo en [`docs/API.md`](docs/API.md) y colección importable en [`docs/postman/`](docs/postman/).
+
+| Método | Ruta | Auth | Descripción | Respuesta / Notas |
+|---|---|---|---|---|
+| `GET` | `/api/health` | Pública | Estado de la API y conexión a MongoDB | `200` `{ status: "ok", db: "connected" }` · `503` si está desconectada |
+| `GET` | `/api/catalogos` | Pública | Listas `{ value, label }` para selects y filtros | `200` `{ data: { disciplinas, municipios, categorias, ramas } }` |
+| `POST` | `/api/auth/registro` | Pública | Crea cuenta (siempre `rol: "usuario"`) y abre sesión | `201` `{ token, usuario }` · `409` email duplicado · `400` validación |
+| `POST` | `/api/auth/login` | Pública | Inicia sesión con email y contraseña | `200` `{ token, usuario }` · `401` credenciales inválidas |
+| `GET` | `/api/auth/me` | Usuario (`Bearer`) | Devuelve el perfil del usuario del token | `200` `{ usuario: { id, nombre, email, rol } }` · `401` sin/mal token |
+| `GET` | `/api/equipos` | Pública | Lista equipos (orden más recientes primero) | Query combinable: `disciplina`, `municipio`, `categoria`, `rama`, `q`, `buscaJugadores=true` → `200` `{ data, total }` |
+| `GET` | `/api/equipos/:id` | Pública | Detalle de un equipo con `creadoPor` populado | `200` `{ data }` · `400` ID inválido · `404` no encontrado |
+| `POST` | `/api/equipos` | Usuario (`Bearer`) | Crea equipo y asigna `creadoPor` desde el token | `201` `{ data }` · `400` con `error.details` · `401` sin token |
+| `PUT` | `/api/equipos/:id` | Creador o Admin | Actualiza campos permitidos del equipo | `200` `{ data }` · `403` si no es creador ni admin · `404` |
+| `DELETE` | `/api/equipos/:id` | **Solo Admin** | Elimina un equipo del catálogo | `200` `{ message: "Equipo eliminado" }` · `403` si no es admin |
+
+### Ejemplos rápidos (`curl`)
+
+```bash
+# 1. Listar equipos filtrando por disciplina, municipio y búsqueda de jugadores
+curl "http://localhost:4000/api/equipos?disciplina=futbol&municipio=torreon&buscaJugadores=true"
+
+# 2. Iniciar sesión para obtener el JWT
+curl -X POST http://localhost:4000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"usuario@clublaguna.mx","password":"<tu-password>"}'
+
+# 3. Registrar un equipo autenticado
+curl -X POST http://localhost:4000/api/equipos \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <TOKEN>" \
+  -d '{"nombre":"Halcones de Lerdo","disciplina":"futbol","municipio":"lerdo","categoria":"juvenil","rama":"varonil","sede":"Unidad Deportiva Lerdo","buscaJugadores":true}'
+```
+
+### Formato de errores
+
+Todas las respuestas `4xx` / `5xx` usan el formato:
+```json
+{ "error": { "message": "Datos de entrada inválidos", "details": { "nombre": "El nombre es obligatorio" } } }
+```
+(`details` solo aparece en errores de validación `400`; códigos usados: `400`, `401`, `403`, `404`, `409`, `500`).
 
 ## Despliegue en OCI
 
@@ -181,4 +236,13 @@ ssh -i <tu-llave> -L 8080:127.0.0.1:80 rocky@129.80.242.131
 ```
 
 ## Usuarios de prueba
-Se entregan un usuario y un admin. **Las contraseñas se entregan por Moodle**, no en este repositorio.
+
+Los crea `npm run seed` a partir de `SEED_ADMIN_EMAIL` / `SEED_USER_EMAIL` y sus contraseñas en `backend/.env`.
+
+| Rol | Correo | Puede |
+|---|---|---|
+| Admin | `admin@clublaguna.mx` | Todo lo del usuario + **eliminar** equipos |
+| Usuario | `usuario@clublaguna.mx` | Ver, filtrar, dar de alta y editar sus equipos |
+
+**Las contraseñas se entregan por Moodle**, no en este repositorio. También se puede crear una cuenta
+nueva desde `/registro`; el registro público siempre crea rol `usuario`.
