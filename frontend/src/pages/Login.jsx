@@ -1,5 +1,6 @@
 // FE-07 · Iniciar sesión con POST /api/auth/login.
 // Al entrar regresa a la página que pidió la sesión (state.desde) o al listado.
+import useTitulo from '../hooks/useTitulo.js';
 import { useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -9,6 +10,7 @@ import CampoPassword from '../components/CampoPassword.jsx';
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function Login() {
+  useTitulo('Entrar');
   const { usuario, entrar } = useAuth();
   const location = useLocation();
   const desde = location.state?.desde || '/equipos';

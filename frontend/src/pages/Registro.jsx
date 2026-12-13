@@ -1,6 +1,7 @@
 // FE-07 · Crear cuenta con POST /api/auth/registro.
 // Mismas reglas que el modelo Usuario: nombre 2–60, correo válido, contraseña de 6+.
 // El registro público siempre crea rol "usuario" (lo decide el backend).
+import useTitulo from '../hooks/useTitulo.js';
 import { useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -24,6 +25,7 @@ export function validarRegistro(form) {
 }
 
 export default function Registro() {
+  useTitulo('Crear cuenta');
   const { usuario, registrarse } = useAuth();
   const location = useLocation();
   const desde = location.state?.desde || '/equipos/nuevo';

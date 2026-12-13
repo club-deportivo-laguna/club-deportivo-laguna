@@ -4,6 +4,8 @@ import { eliminarEquipo, getEquipo } from '../services/api.js';
 import Estado from '../components/Estado.jsx';
 import DialogoConfirmar from '../components/DialogoConfirmar.jsx';
 import useCatalogos from '../hooks/useCatalogos.js';
+import IconoDisciplina from '../components/IconoDisciplina.jsx';
+import useTitulo from '../hooks/useTitulo.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
 // FE-05 · Detalle de un equipo.
@@ -18,6 +20,7 @@ export default function Detalle() {
   const [equipo, setEquipo] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
+  useTitulo(equipo?.nombre ?? 'Equipo');
 
   // Diálogo de eliminar
   const [confirmando, setConfirmando] = useState(false);
@@ -107,11 +110,8 @@ export default function Detalle() {
             </p>
           )}
           <div className="detalle-encabezado">
-            <span className="icono-disciplina grande" aria-hidden="true">
-              <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 7l4 3-1.5 5h-5L8 10z" />
-              </svg>
+            <span className="icono-disciplina grande">
+              <IconoDisciplina disciplina={equipo.disciplina} tamano={68} />
             </span>
             <div>
               <div className="chips">

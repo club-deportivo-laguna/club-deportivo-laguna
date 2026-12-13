@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import IconoDisciplina from './IconoDisciplina.jsx';
 import useCatalogos from '../hooks/useCatalogos.js';
 
 // FE-04 · Filtros del listado. No guarda estado propio de los filtros:
@@ -68,6 +69,7 @@ export default function Filtros({ valores, onCambiar, onLimpiar }) {
             aria-pressed={valores.disciplina === d.value}
             onClick={() => onCambiar('disciplina', d.value)}
           >
+            <IconoDisciplina disciplina={d.value} tamano={22} />
             {d.label}
           </button>
         ))}
