@@ -128,6 +128,13 @@ export async function actualizarEquipo(req, res, next) {
       throw createHttpError(404, 'Equipo no encontrado');
     }
 
+    const esAdmin = req.user.rol === 'admin';
+    const esCreador =
+      equipo.creadoPor && equipo.creadoPor.toString() === req.user.id;
+    if (!esAdmin && !esCreador) {
+      throw createHttpError(403, 'No tienes permiso para editar este equipo');
+    }
+
     Object.assign(equipo, pickEquipoFields(req.body));
     await equipo.save();
 

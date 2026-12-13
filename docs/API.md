@@ -128,6 +128,11 @@ Respuesta: `201` (POST) / `200` (PUT) → `{ "data": { ...equipo } }`
 ```
 Body de registro: `{ "nombre", "email", "password" }` · Body de login: `{ "email", "password" }`
 
+### `GET /api/auth/me` → 200 (requiere `Authorization: Bearer <token>`)
+```json
+{ "usuario": { "id": "...", "nombre": "Ana", "email": "ana@correo.com", "rol": "usuario" } }
+```
+
 ---
 
 ## 4. Variables de entorno

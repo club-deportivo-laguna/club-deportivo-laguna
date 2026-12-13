@@ -111,7 +111,7 @@ Bitácora técnica exclusiva de **Backend (`BE-01`–`BE-14`)** para **Donovan**
 ---
 
 ## 2026-12-12 — `feat/BE-05-filtros-catalogos` (`BE-05` · Issue `#18`, `BE-07` · Issue `#20`)
-- **Estado:** En revisión (PR abierto)
+- **Estado:** Mergeado (PR #48)
 - **Resumen:**
   - Se implementaron los filtros combinables por query string en `GET /api/equipos` (`BE-05`): `disciplina`, `municipio`, `categoria`, `rama`, `q` (búsqueda insensible a mayúsculas sobre `nombre` con escape seguro de metacaracteres regex) y `buscaJugadores=true` (solo filtra cuando vale `true`, según lo confirmado por Laura; ignora vacíos o espacios).
   - Se implementó `GET /api/catalogos` (`BE-07`) sirviendo `CATALOGOS` desde `backend/src/config/catalogos.js` en formato `{ data: { disciplinas, municipios, categorias, ramas } }`.
@@ -127,3 +127,31 @@ Bitácora técnica exclusiva de **Backend (`BE-01`–`BE-14`)** para **Donovan**
   - Prueba en vivo (`node src/server.js`): `GET /api/catalogos` → `200` JSON completo; `GET /api/equipos?disciplina=futbol&buscaJugadores=true` → `200 {"data":[],"total":0}` ✔
 - **Notas / Siguientes pasos:**
   - Siguiente hito tras revisión: `BE-08` (`#21` modelo `Usuario`, `POST /api/auth/registro` y `POST /api/auth/login` con bcrypt y JWT).
+
+---
+
+## 2026-12-12 — `feat/BE-08-auth-jwt` (`BE-08` · Issue `#21`, `BE-09` · Issue `#22`, `BE-10` · Issue `#23`)
+- **Estado:** En revisión (PR abierto)
+- **Resumen:**
+  - Se creó el modelo Mongoose `Usuario` (`backend/src/models/Usuario.js`) con hash de contraseña mediante `bcryptjs` (JS puro compatible con Windows y OCI), `select: false` + `toJSON` transform para nunca exponer `password`, rol forzado a `'usuario'` en registro público, y validación de email/longitud.
+  - Se agregaron las utilidades JWT (`backend/src/utils/jwt.js`) leyendo `JWT_SECRET` y `JWT_EXPIRES_IN` dinámicamente.
+  - Se implementaron `POST /api/auth/registro` (201, 409 en email duplicado, 400 con `details`), `POST /api/auth/login` (200, 401 credenciales inválidas) y `GET /api/auth/me` (200 `{ usuario }`) en `backend/src/controllers/auth.controller.js` y `backend/src/routes/auth.routes.js`.
+  - Se implementaron los middlewares `requireAuth` (Bearer JWT → `401`) y `requireAdmin` (`403`) en `backend/src/middleware/auth.js`.
+  - Se protegieron las rutas de `/api/equipos`: `POST /` requiere auth y asigna `creadoPor` desde `req.user.id`; `PUT /:id` requiere auth y verifica creador o `admin` (`403` si es otro usuario); `DELETE /:id` requiere `admin` (`403` si no es admin). `GET /api/equipos` y `GET /api/equipos/:id` siguen siendo públicos (`GET /:id` popula `creadoPor` con `{ _id, nombre }`).
+  - Se actualizó `docs/API.md` (ejemplo `GET /api/auth/me`) y `docs/global_log.md` (aviso `[INFO]` para `@Laura/FE` y `@Pamela/OPS`).
+- **Archivos agregados / modificados / eliminados:**
+  - Agregados: `backend/src/models/Usuario.js`, `backend/src/utils/jwt.js`, `backend/src/middleware/auth.js`, `backend/src/controllers/auth.controller.js`, `backend/src/routes/auth.routes.js`, `backend/tests/auth.test.js`
+  - Modificados: `backend/package.json`, `backend/package-lock.json`, `backend/src/app.js`, `backend/src/controllers/equipos.controller.js`, `backend/src/routes/equipos.routes.js`, `backend/tests/equipos.test.js`, `docs/API.md`, `docs/global_log.md`, `docs/backend_log.md`
+- **Endpoints / Modelos afectados:**
+  - Modelo `Usuario` (`usuarios` en MongoDB)
+  - `POST /api/auth/registro` → `201 { token, usuario }` | `400` | `409`
+  - `POST /api/auth/login` → `200 { token, usuario }` | `400` | `401`
+  - `GET /api/auth/me` → `200 { usuario }` | `401`
+  - `POST /api/equipos` → requiere `Bearer` (`401`)
+  - `PUT /api/equipos/:id` → requiere `Bearer` + creador o `admin` (`401`/`403`)
+  - `DELETE /api/equipos/:id` → requiere `Bearer` + `admin` (`401`/`403`)
+- **Pruebas ejecutadas:**
+  - `npm.cmd test` (`node --test --test-concurrency=1` en `backend/`): **42/42 pruebas aprobadas** (8 suites: `Auth` 6/6, `Catalogos` 1/1, `CORS` 6/6, `Equipo` 9/9, `Filtros` 5/5, `CRUD+RBAC` 7/7, `Health` 3/3, `Middlewares` 5/5; `0` fallas, ~30.39s) ✔
+  - Prueba en vivo (`node src/server.js` contra `club_deportivo_test`): `POST /api/auth/registro` `201` → `GET /api/auth/me` `200` → `POST /api/equipos` sin token `401` → `POST /api/equipos` con token `201` → `DELETE /api/equipos/:id` como usuario `403` ✔
+- **Notas / Siguientes pasos:**
+  - Siguientes hitos del domingo: `BE-11` (`#24` script `npm run seed`), `BE-12` (`#25` colección Postman), `BE-13` (`#26` tabla de endpoints en `README.md`) y `BE-14` (`#27` práctica de redeploy en OCI).
