@@ -8,7 +8,8 @@ Aplicación MERN para consultar y registrar **equipos deportivos de las ligas de
 - **Demo en vivo:** http://129.80.242.131
 
 Planeación en [`docs/PLAN.md`](docs/PLAN.md), tareas en [`docs/TAREAS.md`](docs/TAREAS.md),
-contrato del API en [`docs/API.md`](docs/API.md) y flujo de Git en [`CONTRIBUTING.md`](CONTRIBUTING.md).
+contrato del API en [`docs/API.md`](docs/API.md), flujo de Git en [`CONTRIBUTING.md`](CONTRIBUTING.md)
+y guion de la demo en [`docs/DEMO.md`](docs/DEMO.md).
 
 ## Qué hace
 
