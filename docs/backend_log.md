@@ -84,7 +84,7 @@ Bitácora técnica exclusiva de **Backend (`BE-01`–`BE-14`)** para **Donovan**
 ---
 
 ## 2026-12-12 — `feat/BE-04-crud-equipos` (`BE-04` · Issue `#17`, `BE-06` · Issue `#19` + `buscaJugadores`)
-- **Estado:** En revisión (PR abierto)
+- **Estado:** Mergeado (PR #47)
 - **Resumen:**
   - Se agregó el campo opcional `buscaJugadores` (`Boolean`, default `false`) al modelo `Equipo` (`backend/src/models/Equipo.js`) y se documentó en `docs/API.md §2` a solicitud de Laura.
   - Se implementaron los middlewares de `BE-06`: `morgan` logger (omitido cuando `NODE_ENV === 'test'`), `notFound` (404 JSON para rutas inexistentes) y `errorHandler` centralizado (`400` con `details` en `ValidationError`, `400` en `CastError`/JSON inválido, `409` en duplicado `11000`, `4xx` personalizado y `500` genérico sin filtrar detalles).
@@ -107,3 +107,23 @@ Bitácora técnica exclusiva de **Backend (`BE-01`–`BE-14`)** para **Donovan**
   - Prueba en vivo (`node src/server.js`): `GET /api/health` → `200 {"status":"ok","db":"connected"}`, `GET /api/equipos` → `200 {"data":[],"total":0}`, `GET /api/no-existe` → `404` ✔
 - **Notas / Siguientes pasos:**
   - Siguiente hito tras revisión: `BE-05` (`#18` filtros por query string) — y `BE-07` (`#20`) si Laura ya confirmó `/api/catalogos`.
+
+---
+
+## 2026-12-12 — `feat/BE-05-filtros-catalogos` (`BE-05` · Issue `#18`, `BE-07` · Issue `#20`)
+- **Estado:** En revisión (PR abierto)
+- **Resumen:**
+  - Se implementaron los filtros combinables por query string en `GET /api/equipos` (`BE-05`): `disciplina`, `municipio`, `categoria`, `rama`, `q` (búsqueda insensible a mayúsculas sobre `nombre` con escape seguro de metacaracteres regex) y `buscaJugadores=true` (solo filtra cuando vale `true`, según lo confirmado por Laura; ignora vacíos o espacios).
+  - Se implementó `GET /api/catalogos` (`BE-07`) sirviendo `CATALOGOS` desde `backend/src/config/catalogos.js` en formato `{ data: { disciplinas, municipios, categorias, ramas } }`.
+  - Se actualizó `docs/API.md` (parámetro `buscaJugadores` y ejemplo de respuesta de `GET /api/catalogos`) y `docs/global_log.md` (se marcó `feat/BE-04-crud-equipos` como `[RESUELTO]` y se publicó aviso para `@Laura/FE`).
+- **Archivos agregados / modificados / eliminados:**
+  - Agregados: `backend/src/controllers/catalogos.controller.js`, `backend/src/routes/catalogos.routes.js`, `backend/tests/equipos.filtros.test.js`, `backend/tests/catalogos.test.js`
+  - Modificados: `backend/src/controllers/equipos.controller.js`, `backend/src/app.js`, `docs/API.md`, `docs/global_log.md`, `docs/backend_log.md`
+- **Endpoints / Modelos afectados:**
+  - `GET /api/equipos` → acepta `?disciplina=&municipio=&categoria=&rama=&q=&buscaJugadores=true` (combinables, más recientes primero)
+  - `GET /api/catalogos` → `200 { data: { disciplinas, municipios, categorias, ramas } }`
+- **Pruebas ejecutadas:**
+  - `npm.cmd test` (`node --test --test-concurrency=1` en `backend/`): **37/37 pruebas aprobadas** (7 suites: `Catalogos` 1/1, `CORS` 6/6, `Equipo` 9/9, `Filtros /api/equipos` 5/5, `CRUD /api/equipos` 8/8, `Health` 3/3, `Middlewares` 5/5; `0` fallas, ~21.66s) ✔
+  - Prueba en vivo (`node src/server.js`): `GET /api/catalogos` → `200` JSON completo; `GET /api/equipos?disciplina=futbol&buscaJugadores=true` → `200 {"data":[],"total":0}` ✔
+- **Notas / Siguientes pasos:**
+  - Siguiente hito tras revisión: `BE-08` (`#21` modelo `Usuario`, `POST /api/auth/registro` y `POST /api/auth/login` con bcrypt y JWT).

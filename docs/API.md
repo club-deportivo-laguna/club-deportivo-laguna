@@ -86,6 +86,7 @@ Rutas protegidas: header `Authorization: Bearer <token>`.
 | `categoria` | `?categoria=juvenil` | Igualdad |
 | `rama` | `?rama=femenil` | Igualdad |
 | `q` | `?q=santos` | Busca en `nombre` (sin distinguir mayúsculas) |
+| `buscaJugadores` | `?buscaJugadores=true` | Solo equipos que buscan jugadores (solo filtra cuando vale `true`) |
 
 Se pueden combinar: `/api/equipos?disciplina=basquetbol&municipio=gomez_palacio`.
 Orden: más recientes primero.
@@ -93,6 +94,18 @@ Orden: más recientes primero.
 **Respuesta 200:**
 ```json
 { "data": [ { "_id": "...", "nombre": "Halcones de Lerdo", "disciplina": "futbol", "municipio": "lerdo", "categoria": "juvenil", "rama": "varonil", "sede": "Unidad Deportiva Lerdo" } ], "total": 1 }
+```
+
+### `GET /api/catalogos` → 200
+```json
+{
+  "data": {
+    "disciplinas": [{ "value": "futbol", "label": "Fútbol" }, "..."],
+    "municipios": [{ "value": "gomez_palacio", "label": "Gómez Palacio" }, "..."],
+    "categorias": [{ "value": "juvenil", "label": "Juvenil" }, "..."],
+    "ramas": [{ "value": "varonil", "label": "Varonil" }, "..."]
+  }
+}
 ```
 
 ### `GET /api/equipos/:id` → 200

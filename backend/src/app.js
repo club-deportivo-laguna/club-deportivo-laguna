@@ -3,6 +3,7 @@ import cors from 'cors';
 import morgan from 'morgan';
 import { buildCorsOptions } from './config/cors.js';
 import healthRoutes from './routes/health.routes.js';
+import catalogosRoutes from './routes/catalogos.routes.js';
 import equiposRoutes from './routes/equipos.routes.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
@@ -18,6 +19,7 @@ app.use(
 app.use(express.json());
 
 app.use('/api/health', healthRoutes);
+app.use('/api/catalogos', catalogosRoutes);
 app.use('/api/equipos', equiposRoutes);
 
 app.use(notFound);

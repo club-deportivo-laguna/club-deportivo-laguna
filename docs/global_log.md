@@ -171,7 +171,7 @@ Ninguna inmediata (informativo para considerar al implementar `FE-06`, `FE-10` e
 ## 2026-12-12 — [feat/BE-04-crud-equipos] Campo `buscaJugadores`, CRUD `/api/equipos` y manejo de errores JSON
 - **Autor:** Donovan (BE)
 - **Para:** @Laura/FE
-- **Estado:** [INFO]
+- **Estado:** [RESUELTO]
 
 ### Qué cambió / Qué se necesita
 1. **Campo `buscaJugadores` agregado:** Se añadió `buscaJugadores` (`boolean`, opcional, default `false`) al modelo `Equipo` y a `docs/API.md §2`. Se acepta en `POST /api/equipos` y `PUT /api/equipos/:id`, y se devuelve en todas las respuestas de equipo.
@@ -180,9 +180,31 @@ Ninguna inmediata (informativo para considerar al implementar `FE-06`, `FE-10` e
 
 ### Acción requerida
 - **@Laura/FE:** Confirmar si también necesitas filtrar por `?buscaJugadores=true` en `GET /api/equipos` cuando implementemos `BE-05`. Una vez mergeado este PR, ya puedes cambiar `VITE_USE_MOCK=false` en `frontend/.env` para probar `Listado` contra el API real.
+- **Resuelto (2026-12-12):** Laura confirmó que sí usa `?buscaJugadores=true` en el listado (solo filtrando cuando vale `true`). Implementado en `feat/BE-05-filtros-catalogos`.
 
 ### Archivos relevantes
 - `backend/src/models/Equipo.js`
 - `backend/src/controllers/equipos.controller.js`
 - `backend/src/middleware/errorHandler.js`
+- `docs/API.md`
+
+---
+
+## 2026-12-12 — [feat/BE-05-filtros-catalogos] Filtros de /api/equipos y endpoint /api/catalogos listos
+- **Autor:** Donovan (BE)
+- **Para:** @Laura/FE
+- **Estado:** [INFO]
+
+### Qué cambió / Qué se necesita
+1. **Filtros por query string en `GET /api/equipos` (`BE-05`):** Acepta y combina `disciplina`, `municipio`, `categoria`, `rama`, `q` (búsqueda en `nombre`, sin distinguir mayúsculas y segura ante caracteres especiales) y `buscaJugadores=true` (solo filtra cuando vale `true`; si falta, está vacío o vale `false`, devuelve todos). Orden: más recientes primero (`createdAt: -1`).
+2. **Catálogos en `GET /api/catalogos` (`BE-07`):** Devuelve `200` con `{ data: { disciplinas, municipios, categorias, ramas } }`, donde cada elemento es `{ value, label }` (compatible directo con `getCatalogos()` y `useCatalogos` de PR #46).
+3. Se actualizó `docs/API.md §3` con el parámetro `buscaJugadores` y el ejemplo de `GET /api/catalogos`.
+
+### Acción requerida
+Ninguna (informativo; en cuanto se mergee el PR puedes conectar los filtros de `FE-04` al API real).
+
+### Archivos relevantes
+- `backend/src/controllers/equipos.controller.js`
+- `backend/src/controllers/catalogos.controller.js`
+- `backend/src/routes/catalogos.routes.js`
 - `docs/API.md`

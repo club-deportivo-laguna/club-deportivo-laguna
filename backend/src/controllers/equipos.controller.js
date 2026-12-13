@@ -27,12 +27,42 @@ function pickEquipoFields(body = {}) {
   return payload;
 }
 
+const FILTER_EQUAL_FIELDS = ['disciplina', 'municipio', 'categoria', 'rama'];
+
+function escapeRegex(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function buildEquiposFilter(query = {}) {
+  const filtro = {};
+
+  for (const field of FILTER_EQUAL_FIELDS) {
+    if (typeof query[field] === 'string' && query[field].trim() !== '') {
+      filtro[field] = query[field].trim();
+    }
+  }
+
+  if (typeof query.q === 'string' && query.q.trim() !== '') {
+    filtro.nombre = new RegExp(escapeRegex(query.q.trim()), 'i');
+  }
+
+  if (
+    typeof query.buscaJugadores === 'string' &&
+    query.buscaJugadores.trim().toLowerCase() === 'true'
+  ) {
+    filtro.buscaJugadores = true;
+  }
+
+  return filtro;
+}
+
 /**
- * Lists all teams ordered from newest to oldest.
+ * Lists teams matching optional query string filters, ordered from newest to oldest.
  */
 export async function listarEquipos(req, res, next) {
   try {
-    const equipos = await Equipo.find().sort({ createdAt: -1 });
+    const filtro = buildEquiposFilter(req.query);
+    const equipos = await Equipo.find(filtro).sort({ createdAt: -1 });
     res.json({
       data: equipos,
       total: equipos.length,
