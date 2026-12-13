@@ -1,9 +1,21 @@
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { NOMBRE_APP } from '../config.js';
+import { useAuth } from '../context/AuthContext.jsx';
 
-// Barra de navegación. En FE-08 se conecta con la sesión
-// (nombre del usuario, etiqueta ADMIN y botón Salir).
+// Páginas que necesitan sesión: al salir desde ahí se regresa al listado
+const RUTAS_PRIVADAS = [/^\/equipos\/nuevo$/, /^\/equipos\/[^/]+\/editar$/];
+
+// Barra de navegación (FE-08): cambia según haya sesión o no.
 export default function Navbar() {
+  const { usuario, esAdmin, revisando, salir } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const alSalir = () => {
+    salir();
+    if (RUTAS_PRIVADAS.some((r) => r.test(location.pathname))) navigate('/equipos', { replace: true });
+  };
+
   return (
     <header className="encabezado">
       <div className="contenedor encabezado-interior">
@@ -15,11 +27,28 @@ export default function Navbar() {
           <NavLink to="/equipos" end>
             Equipos
           </NavLink>
-          <NavLink to="/equipos/nuevo">Registrar equipo</NavLink>
-          <NavLink to="/login">Entrar</NavLink>
-          <Link to="/registro" className="btn btn-naranja btn-chico">
-            Regístrate gratis
-          </Link>
+          {usuario ? (
+            <>
+              <NavLink to="/equipos/nuevo">Registrar equipo</NavLink>
+              <span className="menu-usuario">
+                <span className="menu-usuario-nombre">{usuario.nombre}</span>
+                {esAdmin && <span className="insignia-admin">ADMIN</span>}
+              </span>
+              <button type="button" className="btn btn-chico btn-contorno-claro" onClick={alSalir}>
+                Salir
+              </button>
+            </>
+          ) : (
+            // Mientras se revisa el token guardado no se muestran botones de entrar
+            !revisando && (
+              <>
+                <NavLink to="/login">Entrar</NavLink>
+                <Link to="/registro" className="btn btn-naranja btn-chico">
+                  Regístrate gratis
+                </Link>
+              </>
+            )
+          )}
         </nav>
       </div>
     </header>

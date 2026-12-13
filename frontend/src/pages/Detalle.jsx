@@ -1,18 +1,48 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
-import { getEquipo } from '../services/api.js';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { eliminarEquipo, getEquipo } from '../services/api.js';
 import Estado from '../components/Estado.jsx';
+import DialogoConfirmar from '../components/DialogoConfirmar.jsx';
 import useCatalogos from '../hooks/useCatalogos.js';
+import { useAuth } from '../context/AuthContext.jsx';
 
-// FE-05 · Detalle de un equipo. FE-09 agrega Editar/Eliminar según el rol.
+// FE-05 · Detalle de un equipo.
+// FE-09 · "Editar" para quien lo registró o admin; "Eliminar" solo admin, con confirmación.
 export default function Detalle() {
   const { id } = useParams();
   const location = useLocation();
+  const navigate = useNavigate();
   const { etiqueta } = useCatalogos();
+  const { esAdmin, puedeEditar } = useAuth();
 
   const [equipo, setEquipo] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
+
+  // Diálogo de eliminar
+  const [confirmando, setConfirmando] = useState(false);
+  const [eliminando, setEliminando] = useState(false);
+  const [errorEliminar, setErrorEliminar] = useState('');
+
+  const cerrarDialogo = useCallback(() => {
+    setConfirmando(false);
+    setErrorEliminar('');
+  }, []);
+
+  const confirmarEliminar = async () => {
+    setEliminando(true);
+    setErrorEliminar('');
+    try {
+      await eliminarEquipo(id);
+      navigate('/equipos', { replace: true, state: { mensaje: `Se eliminó "${equipo.nombre}".` } });
+    } catch (err) {
+      // 401 lo atiende AuthContext (manda a /login); aquí 403, 404 o sin conexión
+      if (err.status === 403) setErrorEliminar('Solo un administrador puede eliminar equipos.');
+      else if (err.status === 404) setErrorEliminar('Este equipo ya no existe.');
+      else if (err.status !== 401) setErrorEliminar(err.message);
+      setEliminando(false);
+    }
+  };
 
   const cargar = useCallback(async () => {
     setCargando(true);
@@ -91,6 +121,20 @@ export default function Detalle() {
               <h1 className="titulo-display">{equipo.nombre}</h1>
             </div>
           </div>
+          {(puedeEditar(equipo) || esAdmin) && (
+            <div className="acciones-detalle">
+              {puedeEditar(equipo) && (
+                <Link to={`/equipos/${equipo._id}/editar`} className="btn btn-naranja btn-chico">
+                  Editar equipo
+                </Link>
+              )}
+              {esAdmin && (
+                <button type="button" className="btn btn-chico btn-contorno-claro" onClick={() => setConfirmando(true)}>
+                  Eliminar
+                </button>
+              )}
+            </div>
+          )}
           <dl className="marcador">
             <div>
               <dt>Municipio</dt>
@@ -136,6 +180,18 @@ export default function Detalle() {
           )}
         </article>
       </section>
+
+      {confirmando && (
+        <DialogoConfirmar
+          titulo="¿Eliminar este equipo?"
+          mensaje={`"${equipo.nombre}" desaparecerá del catálogo. Esto no se puede deshacer.`}
+          textoConfirmar="Sí, eliminar"
+          ocupado={eliminando}
+          error={errorEliminar}
+          onConfirmar={confirmarEliminar}
+          onCancelar={cerrarDialogo}
+        />
+      )}
     </>
   );
 }

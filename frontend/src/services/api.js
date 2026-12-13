@@ -10,12 +10,52 @@ const BASE_URL = import.meta.env.VITE_API_URL || '/api';
 const USAR_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
 const CLAVE_TOKEN = 'cdl_token';
 
-// ---- Token guardado en el navegador (lo usa AuthContext en FE-08) ----
+// ---- Token guardado en el navegador (lo usa AuthContext, FE-08) ----
+// localStorage puede fallar (modo privado, permisos), por eso el try/catch.
 export const almacenSesion = {
-  obtenerToken: () => localStorage.getItem(CLAVE_TOKEN),
-  guardarToken: (token) => localStorage.setItem(CLAVE_TOKEN, token),
-  borrar: () => localStorage.removeItem(CLAVE_TOKEN),
+  obtenerToken: () => {
+    try {
+      return localStorage.getItem(CLAVE_TOKEN);
+    } catch {
+      return null;
+    }
+  },
+  guardarToken: (token) => {
+    try {
+      localStorage.setItem(CLAVE_TOKEN, token);
+    } catch {
+      /* sin almacenamiento: la sesión dura mientras la pestaña esté abierta */
+    }
+  },
+  borrar: () => {
+    try {
+      localStorage.removeItem(CLAVE_TOKEN);
+    } catch {
+      /* nada que borrar */
+    }
+  },
 };
+
+// ---- Sesión expirada (OPS-07) ----
+// Si una petición que llevaba token responde 401, el token ya no sirve:
+// se borra y se avisa a AuthContext para que mande al usuario a /login.
+let alExpirarSesion = () => {};
+export function onSesionExpirada(funcion) {
+  alExpirarSesion = funcion;
+}
+
+async function conSesion(llamada, { esAuth = false } = {}) {
+  const llevabaToken = Boolean(almacenSesion.obtenerToken());
+  try {
+    return await llamada();
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 401 && llevabaToken && !esAuth) {
+      almacenSesion.borrar();
+      alExpirarSesion();
+    }
+    throw err;
+  }
+}
 
 async function request(ruta, { method = 'GET', body } = {}) {
   const headers = { 'Content-Type': 'application/json' };
@@ -76,25 +116,34 @@ export async function getEquipo(id) {
   return respuesta.data;
 }
 
+// Crear, editar y eliminar llevan el token (Authorization: Bearer)
 export async function crearEquipo(datos) {
-  if (USAR_MOCK) return mock.crearEquipo(datos);
-  const respuesta = await request('/equipos', { method: 'POST', body: datos });
-  return respuesta.data;
+  return conSesion(async () => {
+    if (USAR_MOCK) return mock.crearEquipo(datos);
+    const respuesta = await request('/equipos', { method: 'POST', body: datos });
+    return respuesta.data;
+  });
 }
 
 export async function actualizarEquipo(id, datos) {
-  if (USAR_MOCK) return mock.actualizarEquipo(id, datos);
-  const respuesta = await request(`/equipos/${id}`, { method: 'PUT', body: datos });
-  return respuesta.data;
+  return conSesion(async () => {
+    if (USAR_MOCK) return mock.actualizarEquipo(id, datos);
+    const respuesta = await request(`/equipos/${id}`, { method: 'PUT', body: datos });
+    return respuesta.data;
+  });
 }
 
+// Solo admin (403 para cualquier otro usuario)
 export async function eliminarEquipo(id) {
-  if (USAR_MOCK) return mock.eliminarEquipo(id);
-  return request(`/equipos/${id}`, { method: 'DELETE' });
+  return conSesion(async () => {
+    if (USAR_MOCK) return mock.eliminarEquipo(id);
+    return request(`/equipos/${id}`, { method: 'DELETE' });
+  });
 }
 
 // ---- Autenticación ----
 // registro y login devuelven { token, usuario: { id, nombre, email, rol } }
+// En login un 401 significa "credenciales inválidas", no "sesión expirada".
 export async function registro({ nombre, email, password }) {
   if (USAR_MOCK) return mock.registro({ nombre, email, password });
   return request('/auth/registro', { method: 'POST', body: { nombre, email, password } });
@@ -105,8 +154,14 @@ export async function login({ email, password }) {
   return request('/auth/login', { method: 'POST', body: { email, password } });
 }
 
+// Valida el token guardado. AuthContext lo llama al abrir la app.
 export async function getMe() {
-  if (USAR_MOCK) return mock.getMe();
-  const respuesta = await request('/auth/me');
-  return respuesta.usuario ?? respuesta.data ?? respuesta;
+  return conSesion(
+    async () => {
+      if (USAR_MOCK) return mock.getMe();
+      const respuesta = await request('/auth/me');
+      return respuesta.usuario ?? respuesta.data ?? respuesta;
+    },
+    { esAuth: true }
+  );
 }

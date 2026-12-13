@@ -818,3 +818,246 @@ a:focus-visible {
     gap: 14px;
   }
 }
+
+/* ================= FE-07 / FE-08 / FE-09 · Sesión ================= */
+.btn-contorno-claro {
+  background: transparent;
+  border-color: #fff;
+  color: #fff;
+  font-weight: 600;
+}
+.btn-peligro {
+  background: var(--error);
+  color: #fff;
+}
+.menu button {
+  font-size: 15px;
+}
+.menu-usuario {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cielo);
+  max-width: 220px;
+}
+.menu-usuario-nombre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.insignia-admin {
+  background: var(--naranja);
+  color: var(--texto-sobre-naranja);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 3px 8px;
+  border-radius: var(--radio-pildora);
+}
+
+/* Login y Registro: panel azul + formulario */
+.pagina-auth {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: stretch;
+  padding-top: 48px;
+  padding-bottom: 56px;
+}
+.panel-auth {
+  position: relative;
+  overflow: hidden;
+  flex: 1 1 440px;
+  min-height: 420px;
+  background: var(--azul-profundo);
+  color: #fff;
+  border-radius: 40px;
+  padding: 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+}
+.panel-auth > :not(svg) {
+  position: relative;
+}
+.panel-auth .titulo-display {
+  font-size: clamp(52px, 7vw, 80px);
+}
+.panel-auth-sol {
+  position: absolute;
+  right: -40px;
+  bottom: -30px;
+  width: 300px;
+  height: 300px;
+}
+.panel-auth-sol circle {
+  fill: var(--naranja);
+}
+.panel-auth-sol path {
+  fill: none;
+  opacity: 0.55;
+  stroke: var(--azul-nazas);
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+.panel-auth-encabezado {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.panel-auth-texto {
+  margin: 0;
+  max-width: 380px;
+  font-size: 17px;
+  color: var(--texto-sobre-azul);
+}
+.panel-auth-puntos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 17px;
+  color: var(--texto-sobre-azul);
+}
+.panel-auth-puntos li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.panel-auth-puntos li::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--naranja);
+  flex-shrink: 0;
+}
+.lado-form-auth {
+  flex: 1 1 400px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+}
+.form-auth {
+  gap: 18px;
+  min-width: 0;
+}
+.form-auth .campo input {
+  width: 100%;
+  min-width: 0;
+}
+.titulo-form-auth {
+  margin: 0;
+  font-family: var(--fuente-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 40px;
+  text-transform: uppercase;
+  color: var(--azul-union);
+}
+.form-auth .btn-naranja {
+  font-weight: 800;
+  font-size: 17px;
+}
+.pie-form-auth {
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--gris);
+}
+.pie-form-auth a {
+  font-weight: 700;
+}
+.password-con-boton {
+  position: relative;
+  display: flex;
+}
+.password-con-boton input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding-right: 96px;
+}
+.boton-ver {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--azul-union);
+  background: var(--arena);
+  border: none;
+  border-radius: var(--radio-pildora);
+  padding: 7px 12px;
+  cursor: pointer;
+}
+.boton-ver:focus-visible {
+  outline: 3px solid var(--naranja);
+}
+
+/* Detalle: botones Editar / Eliminar */
+.acciones-detalle {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Diálogo de confirmación */
+.fondo-dialogo {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(7, 30, 72, 0.6);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+.dialogo {
+  width: 100%;
+  max-width: 460px;
+  background: #fff;
+  border-radius: var(--radio-tarjeta);
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 24px 60px rgba(7, 30, 72, 0.35);
+}
+.dialogo p {
+  margin: 0;
+  color: var(--gris);
+}
+.dialogo-titulo {
+  margin: 0;
+  font-family: var(--fuente-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 32px;
+  text-transform: uppercase;
+  color: var(--azul-union);
+  line-height: 1;
+}
+
+@media (max-width: 640px) {
+  .pagina-auth {
+    padding-top: 24px;
+  }
+  .panel-auth {
+    min-height: 0;
+    padding: 30px;
+    border-radius: 28px;
+  }
+  .panel-auth-sol {
+    display: none;
+  }
+  .menu-usuario {
+    max-width: 140px;
+  }
+}
