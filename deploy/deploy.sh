@@ -40,18 +40,22 @@ fi
 pm2 save
 
 paso "4/5 Frontend: build y publicar en $WEB_DIR"
-cd "$APP_DIR/frontend"
-npm ci
-VITE_API_URL=/api npm run build
-sudo mkdir -p "$WEB_DIR"
-sudo rsync -a --delete dist/ "$WEB_DIR/"
-sudo restorecon -R "$WEB_DIR"
+if [ -f "$APP_DIR/frontend/package.json" ]; then
+  cd "$APP_DIR/frontend"
+  npm ci
+  VITE_API_URL=/api npm run build
+  sudo mkdir -p "$WEB_DIR"
+  sudo rsync -a --delete dist/ "$WEB_DIR/"
+  sudo restorecon -R "$WEB_DIR"
+else
+  echo "AVISO: frontend/ aún no tiene package.json; se omite el build y se conserva lo que ya hay en $WEB_DIR."
+fi
 sudo nginx -t
 sudo systemctl reload nginx
 
 paso "5/5 Verificación"
 for i in 1 2 3 4 5; do
-  if curl -fsS "http://127.0.0.1:${API_PORT}/api/health"; then
+  if curl -fs "http://127.0.0.1:${API_PORT}/api/health"; then
     echo
     echo "API OK"
     break

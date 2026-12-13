@@ -103,6 +103,10 @@ const equipoSchema = new mongoose.Schema(
       set: emptyStringToUndefined,
       maxlength: [500, 'La descripción no puede exceder 500 caracteres'],
     },
+    buscaJugadores: {
+      type: Boolean,
+      default: false,
+    },
     creadoPor: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Usuario',

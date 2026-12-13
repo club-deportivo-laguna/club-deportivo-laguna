@@ -44,6 +44,7 @@ Si hay que cambiar algo, se avisa en el grupo y se actualiza aquí en el mismo P
 | `integrantes` | number | Opcional, entero 5–40 |
 | `fundadoEn` | number | Opcional, año entre 1950 y el actual |
 | `descripcion` | string | Opcional, máx. 500 |
+| `buscaJugadores` | boolean | Opcional, default `false` (indica si el equipo busca jugadores) |
 | `creadoPor` | ObjectId → Usuario | Lo pone el backend desde el token |
 | `createdAt`, `updatedAt` | Date | `timestamps: true` |
 
@@ -85,6 +86,7 @@ Rutas protegidas: header `Authorization: Bearer <token>`.
 | `categoria` | `?categoria=juvenil` | Igualdad |
 | `rama` | `?rama=femenil` | Igualdad |
 | `q` | `?q=santos` | Busca en `nombre` (sin distinguir mayúsculas) |
+| `buscaJugadores` | `?buscaJugadores=true` | Solo equipos que buscan jugadores (solo filtra cuando vale `true`) |
 
 Se pueden combinar: `/api/equipos?disciplina=basquetbol&municipio=gomez_palacio`.
 Orden: más recientes primero.
@@ -92,6 +94,18 @@ Orden: más recientes primero.
 **Respuesta 200:**
 ```json
 { "data": [ { "_id": "...", "nombre": "Halcones de Lerdo", "disciplina": "futbol", "municipio": "lerdo", "categoria": "juvenil", "rama": "varonil", "sede": "Unidad Deportiva Lerdo" } ], "total": 1 }
+```
+
+### `GET /api/catalogos` → 200
+```json
+{
+  "data": {
+    "disciplinas": [{ "value": "futbol", "label": "Fútbol" }, "..."],
+    "municipios": [{ "value": "gomez_palacio", "label": "Gómez Palacio" }, "..."],
+    "categorias": [{ "value": "juvenil", "label": "Juvenil" }, "..."],
+    "ramas": [{ "value": "varonil", "label": "Varonil" }, "..."]
+  }
+}
 ```
 
 ### `GET /api/equipos/:id` → 200
@@ -113,6 +127,11 @@ Respuesta: `201` (POST) / `200` (PUT) → `{ "data": { ...equipo } }`
 { "token": "eyJ...", "usuario": { "id": "...", "nombre": "Ana", "email": "ana@correo.com", "rol": "usuario" } }
 ```
 Body de registro: `{ "nombre", "email", "password" }` · Body de login: `{ "email", "password" }`
+
+### `GET /api/auth/me` → 200 (requiere `Authorization: Bearer <token>`)
+```json
+{ "usuario": { "id": "...", "nombre": "Ana", "email": "ana@correo.com", "rol": "usuario" } }
+```
 
 ---
 
