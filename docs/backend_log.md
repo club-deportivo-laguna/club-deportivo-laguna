@@ -159,7 +159,7 @@ Bitácora técnica exclusiva de **Backend (`BE-01`–`BE-14`)** para **Donovan**
 ---
 
 ## 2026-12-13 — `feat/BE-11-seed-postman` (`BE-11` · Issue `#24`, `BE-12` · Issue `#25`)
-- **Estado:** En revisión (PR abierto)
+- **Estado:** Mergeado (PR #53)
 - **Resumen:**
   - Se creó el script idempotente `backend/src/seed.js` (`npm run seed` en `backend/package.json`) que valida `MONGODB_URI`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_USER_EMAIL` y `SEED_USER_PASSWORD` (sin contraseñas hardcodeadas), crea/actualiza 1 `admin` + 1 `usuario`, y siembra **18 equipos laguneros** cubriendo las 6 disciplinas, 7 municipios, 4 categorías, 3 ramas y ambos estados de `buscaJugadores`.
   - Se exportó la colección Postman v2.1 en `docs/postman/club-deportivo-laguna.postman_collection.json` junto con los ambientes `local.postman_environment.json` (`http://localhost:4000/api`) y `oci.postman_environment.json` (`http://129.80.242.131/api`), cubriendo todos los endpoints, captura automática de `token` / `adminToken` / `equipoId` y la prueba de `DELETE` como usuario (`403`) para la demo.
@@ -176,3 +176,19 @@ Bitácora técnica exclusiva de **Backend (`BE-01`–`BE-14`)** para **Donovan**
   - Prueba CLI en vivo (`npm.cmd run seed` contra `club_deportivo_test` ejecutado 2 veces seguidas): 1ª corrida `18 creados, 0 ya existían`; 2ª corrida `0 creados, 18 ya existían` ✔
 - **Notas / Siguientes pasos:**
   - Último PR de código/docs pendiente tras revisión: `BE-13` (`#26` tabla de endpoints en `README.md`), más tu práctica de redeploy `BE-14` (`#27`).
+
+---
+
+## 2026-12-13 — `docs/BE-13-endpoints-readme` (`BE-13` · Issue `#26`)
+- **Estado:** En revisión (PR abierto)
+- **Resumen:**
+  - Se completó la sección `## Endpoints` en `README.md` (reemplazando `_Pendiente (BE-13)._`) con URLs base (local y OCI), nota de autenticación `Bearer`, tabla completa de los 10 endpoints (método, ruta, auth, descripción, respuestas/filtros), ejemplos rápidos con `curl` (sin contraseñas reales) y formato de errores JSON.
+  - Se mantuvieron intactas todas las demás secciones de `README.md` (incluyendo las recién actualizadas por Pamela en PR #52).
+- **Archivos agregados / modificados / eliminados:**
+  - Modificados: `README.md`, `docs/backend_log.md`
+- **Endpoints / Modelos afectados:**
+  - Documentación únicamente (`README.md`)
+- **Pruebas ejecutadas:**
+  - Revisión de `git diff` contra `docs/API.md` y controladores reales (sin cambios de código).
+- **Notas / Siguientes pasos:**
+  - Solo resta la práctica de redeploy en OCI (`BE-14` · Issue `#27`) una vez que tengas tu llave SSH agregada en el servidor.

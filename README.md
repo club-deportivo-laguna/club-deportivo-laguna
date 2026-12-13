@@ -97,7 +97,50 @@ npm run dev
 Comprobar que la API vive: http://localhost:4000/api/health
 
 ## Endpoints
-_Pendiente (BE-13)._ Mientras tanto ver [`docs/API.md`](docs/API.md).
+
+- **Base URL local:** `http://localhost:4000/api`
+- **Base URL OCI:** `http://129.80.242.131/api`
+- **Autenticación:** las rutas protegidas reciben el header `Authorization: Bearer <token>` (obtenido en `/auth/login` o `/auth/registro`).
+- Contrato completo en [`docs/API.md`](docs/API.md) y colección importable en [`docs/postman/`](docs/postman/).
+
+| Método | Ruta | Auth | Descripción | Respuesta / Notas |
+|---|---|---|---|---|
+| `GET` | `/api/health` | Pública | Estado de la API y conexión a MongoDB | `200` `{ status: "ok", db: "connected" }` · `503` si está desconectada |
+| `GET` | `/api/catalogos` | Pública | Listas `{ value, label }` para selects y filtros | `200` `{ data: { disciplinas, municipios, categorias, ramas } }` |
+| `POST` | `/api/auth/registro` | Pública | Crea cuenta (siempre `rol: "usuario"`) y abre sesión | `201` `{ token, usuario }` · `409` email duplicado · `400` validación |
+| `POST` | `/api/auth/login` | Pública | Inicia sesión con email y contraseña | `200` `{ token, usuario }` · `401` credenciales inválidas |
+| `GET` | `/api/auth/me` | Usuario (`Bearer`) | Devuelve el perfil del usuario del token | `200` `{ usuario: { id, nombre, email, rol } }` · `401` sin/mal token |
+| `GET` | `/api/equipos` | Pública | Lista equipos (orden más recientes primero) | Query combinable: `disciplina`, `municipio`, `categoria`, `rama`, `q`, `buscaJugadores=true` → `200` `{ data, total }` |
+| `GET` | `/api/equipos/:id` | Pública | Detalle de un equipo con `creadoPor` populado | `200` `{ data }` · `400` ID inválido · `404` no encontrado |
+| `POST` | `/api/equipos` | Usuario (`Bearer`) | Crea equipo y asigna `creadoPor` desde el token | `201` `{ data }` · `400` con `error.details` · `401` sin token |
+| `PUT` | `/api/equipos/:id` | Creador o Admin | Actualiza campos permitidos del equipo | `200` `{ data }` · `403` si no es creador ni admin · `404` |
+| `DELETE` | `/api/equipos/:id` | **Solo Admin** | Elimina un equipo del catálogo | `200` `{ message: "Equipo eliminado" }` · `403` si no es admin |
+
+### Ejemplos rápidos (`curl`)
+
+```bash
+# 1. Listar equipos filtrando por disciplina, municipio y búsqueda de jugadores
+curl "http://localhost:4000/api/equipos?disciplina=futbol&municipio=torreon&buscaJugadores=true"
+
+# 2. Iniciar sesión para obtener el JWT
+curl -X POST http://localhost:4000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"usuario@clublaguna.mx","password":"<tu-password>"}'
+
+# 3. Registrar un equipo autenticado
+curl -X POST http://localhost:4000/api/equipos \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <TOKEN>" \
+  -d '{"nombre":"Halcones de Lerdo","disciplina":"futbol","municipio":"lerdo","categoria":"juvenil","rama":"varonil","sede":"Unidad Deportiva Lerdo","buscaJugadores":true}'
+```
+
+### Formato de errores
+
+Todas las respuestas `4xx` / `5xx` usan el formato:
+```json
+{ "error": { "message": "Datos de entrada inválidos", "details": { "nombre": "El nombre es obligatorio" } } }
+```
+(`details` solo aparece en errores de validación `400`; códigos usados: `400`, `401`, `403`, `404`, `409`, `500`).
 
 ## Despliegue en OCI
 
