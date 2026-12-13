@@ -7,18 +7,30 @@ Aplicación MERN para consultar y registrar **equipos deportivos de las ligas de
 - Desarrollo Web FullStack I – ITL
 - **Demo en vivo:** http://129.80.242.131
 
-> 🚧 En construcción. Planeación en [`docs/PLAN.md`](docs/PLAN.md), tareas en [`docs/TAREAS.md`](docs/TAREAS.md),
-> contrato del API en [`docs/API.md`](docs/API.md) y flujo de Git en [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Planeación en [`docs/PLAN.md`](docs/PLAN.md), tareas en [`docs/TAREAS.md`](docs/TAREAS.md),
+contrato del API en [`docs/API.md`](docs/API.md) y flujo de Git en [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+## Qué hace
+
+- **Cualquier visitante** consulta el listado de equipos y lo filtra por disciplina, municipio, categoría, rama,
+  nombre y si el equipo busca jugadores; puede abrir el detalle de cada equipo.
+- **Un usuario registrado** inicia sesión (JWT) y da de alta equipos con un formulario validado
+  en el navegador y en el servidor; puede editar los equipos que creó.
+- **El administrador** además puede eliminar equipos. Un usuario normal no ve el botón y,
+  si llama al API directamente, recibe `403`.
 
 ---
 
 ## Equipo – quién hizo qué
 
-| Integrante | Rol | Responsabilidades |
-|---|---|---|
-| Laura | Frontend | Páginas React, React Router, formularios, `services/api.js`, estados de UI, edición (PUT) |
-| Donovan | Backend | API Express, MongoDB/Mongoose, validaciones, filtros, JWT y roles, seed, colección Postman |
-| Pamela Hernández | Integración / OCI | CORS, variables de entorno, auth de punta a punta, instancia OCI (SSH, Mongo, PM2, Nginx), README, demo |
+| Integrante | GitHub | Rol | Responsabilidades | PRs principales |
+|---|---|---|---|---|
+| Laura Chávez | [@its-just-lau](https://github.com/its-just-lau) | Frontend | Páginas React, React Router, formularios, `services/api.js`, estados de UI, sesión y acciones por rol, edición (PUT) | #46, #50, #51 |
+| Donovan | [@Donu0](https://github.com/Donu0) | Backend | API Express, MongoDB/Mongoose, validaciones, filtros, catálogos, JWT y roles, seed, colección Postman | #41, #42, #47, #48, #49 |
+| Pamela Hernández | [@pam-HH](https://github.com/pam-HH) | Integración / OCI | CORS, variables de entorno, auth de punta a punta, instancia OCI (SSH, Mongo, PM2, Nginx), `deploy.sh`, organización y protección de `main`, README, demo | #43, #44, #45 |
+
+Todo cambio entra a `main` por pull request; la rama está protegida y exige la aprobación de otro integrante
+(sin excepciones para administradores). Tareas y avance en los issues y el tablero del proyecto.
 
 ## Stack
 
@@ -181,4 +193,13 @@ ssh -i <tu-llave> -L 8080:127.0.0.1:80 rocky@129.80.242.131
 ```
 
 ## Usuarios de prueba
-Se entregan un usuario y un admin. **Las contraseñas se entregan por Moodle**, no en este repositorio.
+
+Los crea `npm run seed` a partir de `SEED_ADMIN_EMAIL` / `SEED_USER_EMAIL` y sus contraseñas en `backend/.env`.
+
+| Rol | Correo | Puede |
+|---|---|---|
+| Admin | `admin@clublaguna.mx` | Todo lo del usuario + **eliminar** equipos |
+| Usuario | `usuario@clublaguna.mx` | Ver, filtrar, dar de alta y editar sus equipos |
+
+**Las contraseñas se entregan por Moodle**, no en este repositorio. También se puede crear una cuenta
+nueva desde `/registro`; el registro público siempre crea rol `usuario`.
