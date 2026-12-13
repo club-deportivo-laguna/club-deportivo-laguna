@@ -72,14 +72,15 @@ export async function getEquipos(filtros = {}) {
   revisarEscenario();
   if (ESCENARIO === 'vacio') return { data: [], total: 0 };
 
-  const { disciplina, municipio, categoria, rama, q } = filtros;
+  const { disciplina, municipio, categoria, rama, q, buscaJugadores } = filtros;
   const lista = equipos.filter(
     (e) =>
       (!disciplina || e.disciplina === disciplina) &&
       (!municipio || e.municipio === municipio) &&
       (!categoria || e.categoria === categoria) &&
       (!rama || e.rama === rama) &&
-      (!q || e.nombre.toLowerCase().includes(String(q).toLowerCase()))
+      (!q || e.nombre.toLowerCase().includes(String(q).toLowerCase())) &&
+      (buscaJugadores !== 'true' || e.buscaJugadores === true)
   );
   return { data: lista, total: lista.length };
 }
