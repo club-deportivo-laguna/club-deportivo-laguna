@@ -158,6 +158,27 @@ Bitácora técnica exclusiva de **Backend (`BE-01`–`BE-14`)** para **Donovan**
 
 ---
 
+## 2026-12-13 — `feat/BE-11-seed-postman` (`BE-11` · Issue `#24`, `BE-12` · Issue `#25`)
+- **Estado:** Mergeado (PR #53)
+- **Resumen:**
+  - Se creó el script idempotente `backend/src/seed.js` (`npm run seed` en `backend/package.json`) que valida `MONGODB_URI`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_USER_EMAIL` y `SEED_USER_PASSWORD` (sin contraseñas hardcodeadas), crea/actualiza 1 `admin` + 1 `usuario`, y siembra **18 equipos laguneros** cubriendo las 6 disciplinas, 7 municipios, 4 categorías, 3 ramas y ambos estados de `buscaJugadores`.
+  - Se exportó la colección Postman v2.1 en `docs/postman/club-deportivo-laguna.postman_collection.json` junto con los ambientes `local.postman_environment.json` (`http://localhost:4000/api`) y `oci.postman_environment.json` (`http://129.80.242.131/api`), cubriendo todos los endpoints, captura automática de `token` / `adminToken` / `equipoId` y la prueba de `DELETE` como usuario (`403`) para la demo.
+  - Se agregaron pruebas automatizadas para seed (validación de `.env`, cobertura de catálogos, login real, idempotencia) y validación de colección/ambientes Postman en `backend/tests/seed.test.js`.
+  - Se registró el aviso correspondiente en `docs/global_log.md` para `@Todos` y `@Pamela/OPS`.
+- **Archivos agregados / modificados / eliminados:**
+  - Agregados: `backend/src/seed.js`, `backend/tests/seed.test.js`, `docs/postman/club-deportivo-laguna.postman_collection.json`, `docs/postman/local.postman_environment.json`, `docs/postman/oci.postman_environment.json`
+  - Modificados: `backend/package.json`, `docs/global_log.md`, `docs/backend_log.md`
+  - Eliminados: `docs/postman/.gitkeep`
+- **Endpoints / Modelos afectados:**
+  - `npm run seed` (usa modelos `Usuario` y `Equipo` contra `MONGODB_URI`)
+- **Pruebas ejecutadas:**
+  - `npm.cmd test` (`node --test --test-concurrency=1` en `backend/`): **46/46 pruebas aprobadas** (10 suites: `Auth` 6/6, `Catalogos` 1/1, `CORS` 6/6, `Equipo` 9/9, `Filtros` 5/5, `CRUD+RBAC` 7/7, `Health` 3/3, `Middlewares` 5/5, `Seed BE-11` 3/3, `Postman BE-12` 1/1; `0` fallas, ~34.39s) ✔
+  - Prueba CLI en vivo (`npm.cmd run seed` contra `club_deportivo_test` ejecutado 2 veces seguidas): 1ª corrida `18 creados, 0 ya existían`; 2ª corrida `0 creados, 18 ya existían` ✔
+- **Notas / Siguientes pasos:**
+  - Último PR de código/docs pendiente tras revisión: `BE-13` (`#26` tabla de endpoints en `README.md`), más tu práctica de redeploy `BE-14` (`#27`).
+
+---
+
 ## 2026-12-13 — `docs/BE-13-endpoints-readme` (`BE-13` · Issue `#26`)
 - **Estado:** En revisión (PR abierto)
 - **Resumen:**
