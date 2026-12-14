@@ -5,7 +5,7 @@ Aplicación MERN para consultar y registrar **equipos deportivos de las ligas de
 
 - **Proyecto #12** del catálogo – Club deportivo / ligas
 - Desarrollo Web FullStack I – ITL
-- **Demo en vivo:** http://129.80.242.131
+- **Demo en vivo:** http://deporlaguna.23130587.fs1.jcarlos19.com (o por IP: http://129.80.242.131)
 
 Planeación en [`docs/PLAN.md`](docs/PLAN.md), tareas en [`docs/TAREAS.md`](docs/TAREAS.md),
 contrato del API en [`docs/API.md`](docs/API.md), flujo de Git en [`CONTRIBUTING.md`](CONTRIBUTING.md)
@@ -100,7 +100,7 @@ Comprobar que la API vive: http://localhost:4000/api/health
 ## Endpoints
 
 - **Base URL local:** `http://localhost:4000/api`
-- **Base URL OCI:** `http://129.80.242.131/api`
+- **Base URL OCI:** `http://deporlaguna.23130587.fs1.jcarlos19.com/api` (o `http://129.80.242.131/api`)
 - **Autenticación:** las rutas protegidas reciben el header `Authorization: Bearer <token>` (obtenido en `/auth/login` o `/auth/registro`).
 - Contrato completo en [`docs/API.md`](docs/API.md) y colección importable en [`docs/postman/`](docs/postman/).
 
@@ -145,7 +145,8 @@ Todas las respuestas `4xx` / `5xx` usan el formato:
 
 ## Despliegue en OCI
 
-La app corre en una instancia de Oracle Cloud con **Rocky Linux 9** (IP pública `129.80.242.131`).
+La app corre en una instancia de Oracle Cloud con **Rocky Linux 9** (IP pública `129.80.242.131`),
+también accesible por el dominio `deporlaguna.23130587.fs1.jcarlos19.com` (ver [Dominio y DNS](#dominio-y-dns)).
 
 ```
 Navegador ──► Nginx :80 ──┬── /        → /var/www/club-deportivo (build de React)
@@ -158,6 +159,7 @@ Navegador ──► Nginx :80 ──┬── /        → /var/www/club-deporti
 | MongoDB | 8.0 | Repo oficial de MongoDB · `systemctl status mongod` · solo escucha en `127.0.0.1` |
 | Nginx | 1.20 | `systemctl status nginx` · sitio en `/etc/nginx/conf.d/club-deportivo.conf` |
 | PM2 | 7 | `pm2 status` · arranca solo al reiniciar el servidor (`pm2 startup`) |
+| BIND (DNS) | 9.16 | `systemctl status named` · zona en `/var/named/23130587.fs1.jcarlos19.com.zone` |
 
 ### Conectarse por SSH
 ```bash
@@ -196,7 +198,7 @@ a `~/.ssh/authorized_keys` del usuario `rocky`. Las llaves privadas nunca se com
 ### Primer deploy
 1. Clonar el repo en `~/club-deportivo-laguna`.
 2. Crear `backend/.env` **en el servidor** (nunca en Git) a partir de `backend/.env.example`, con:
-   - `CORS_ORIGIN=http://129.80.242.131`
+   - `CORS_ORIGIN=http://129.80.242.131,http://deporlaguna.23130587.fs1.jcarlos19.com`
    - un `JWT_SECRET` largo y aleatorio: `openssl rand -hex 32`
 3. Correr el script de deploy (ver abajo).
 4. Cargar datos de ejemplo: `cd ~/club-deportivo-laguna/backend && npm run seed`.
@@ -213,10 +215,35 @@ bash ~/club-deportivo-laguna/deploy/deploy.sh
 4. Publica el build en `/var/www/club-deportivo` y recarga Nginx.
 5. Comprueba que `/api/health` responda.
 
+### Dominio y DNS
+
+El profesor delegó a este servidor la zona `23130587.fs1.jcarlos19.com` (número de control de Pamela).
+El propio servidor la atiende con **BIND** y publica:
+
+```
+@            IN A   129.80.242.131
+ns1          IN A   129.80.242.131
+deporlaguna  IN A   129.80.242.131
+```
+
+Configuración (ya hecha):
+1. `sudo dnf -y install bind bind-utils`
+2. En `/etc/named.conf`: `listen-on port 53 { any; };`, `allow-query { any; };` y **`recursion no;`**
+   (solo responde por su zona; no funciona como DNS abierto) + `include "/etc/named.deporlaguna.zones";`.
+3. Zona en `/var/named/23130587.fs1.jcarlos19.com.zone`; validar con
+   `sudo named-checkconf && sudo named-checkzone 23130587.fs1.jcarlos19.com /var/named/23130587.fs1.jcarlos19.com.zone`.
+4. `sudo firewall-cmd --permanent --add-service=dns && sudo firewall-cmd --reload` y regla UDP/TCP 53 en la Security List de OCI.
+5. `sudo systemctl enable --now named`.
+6. Agregar el dominio a `CORS_ORIGIN` en `backend/.env` y `pm2 reload club-api --update-env`.
+
+Para cambiar un registro: editar la zona, **subir el serial** y `sudo systemctl reload named`.
+Comprobar desde cualquier PC: `nslookup deporlaguna.23130587.fs1.jcarlos19.com 8.8.8.8` → `129.80.242.131`.
+Si el dominio falla, la app sigue funcionando por la IP.
+
 ### Comprobar que todo funciona
 ```bash
 pm2 status                                   # club-api en "online"
-systemctl is-active mongod nginx             # active / active
+systemctl is-active mongod nginx named       # active / active / active
 curl http://127.0.0.1:4000/api/health        # la API responde
 pm2 logs club-api --lines 50                 # ver errores del backend
 ```
@@ -229,6 +256,7 @@ pm2 logs club-api --lines 50                 # ver errores del backend
 | 403 al abrir la página | El build no está en `/var/www/club-deportivo` o tiene un contexto SELinux incorrecto | Volver a correr `deploy.sh` (hace `restorecon`) |
 | Al recargar `/equipos/123` sale 404 | Falta `try_files` en Nginx | Usar la config de `deploy/nginx/` |
 | Errores de CORS | `CORS_ORIGIN` no coincide con la URL | Ajustar `backend/.env` y correr `pm2 reload club-api --update-env` |
+| El dominio no resuelve | `named` detenido, zona inválida o puerto 53 cerrado | `systemctl status named`, `named-checkzone` y revisar UDP/TCP 53 en OCI; mientras, usar la IP |
 
 **Plan B si el puerto 80 falla el día de la demo** (túnel SSH):
 ```bash
